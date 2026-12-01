@@ -1147,13 +1147,10 @@ td.col-name .customer-name-cell { display: block; }
 .cust-star.starred { color: #f59e0b; }
 /* ===== 转介绍线索（独立视图）：工具栏 / 卡片 / 弹窗 ===== */
 .lead-toolbar { margin-bottom: 10px; }
-.lead-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
-.lead-stat { background: var(--gray-50, #F9FAFB); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
-.lead-stat-label { display: block; font-size: 12px; font-weight: 500; color: var(--text-secondary); margin-bottom: 2px; }
-.lead-stat-label-short { display: none; }
-.lead-stat-value { display: block; font-size: 20px; font-weight: 700; color: var(--primary); font-variant-numeric: tabular-nums; line-height: 1.3; }
-.lead-stat-value.lead-stat-danger { color: #EF4444; }
-.lead-stat-value.lead-stat-success { color: #10B981; }
+/* v1.1.88：统计移到筛选标签后，顶部不再单独占一行 */
+.lead-filter-count { display: inline-flex; align-items: center; justify-content: center; min-width: 19px; height: 19px; padding: 0 5px; margin-left: 5px; border-radius: 999px; font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
+.btn-secondary .lead-filter-count { background: #EEF2FF; color: #4F46E5; }
+.btn-primary .lead-filter-count { background: rgba(255,255,255,.28); color: #fff; }
 .lead-toolbar-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
 .lead-filters { display: flex; gap: 6px; flex-wrap: wrap; flex: 1 1 auto; min-width: 0; }
 /* 线索页 ⋮ 菜单：挂在标题栏 header-right 内，与搜索/设置同一栏 */
@@ -1255,16 +1252,14 @@ body.sidebar-collapsed .nav-item .lead-nav-badge.show { display: block; right: 4
 .lead-todo-hint .lead-todo-go { margin-left: auto; color: var(--primary); font-weight: 500; white-space: nowrap; }
 /* 窄屏兜底（铁律#14）：flex-wrap + flex-basis 保证卡片在窄屏不溢出 */
 @media (max-width: 768px) {
-  .lead-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin-bottom: 8px; }
-  .lead-stat { padding: 5px 4px; border-radius: 8px; }
-  .lead-stat-label { font-size: 10px; margin-bottom: 0; white-space: nowrap; }
-  .lead-stat-label-full { display: none; }
-  .lead-stat-label-short { display: inline; }
-  .lead-stat-value { font-size: 16px; }
+  /* v1.1.88：筛选统计手机端 3 列 × 2 行，把空间留给线索卡片 */
+  .lead-filters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; width: 100%; }
+  .lead-filters .btn { width: 100%; padding: 7px 4px; font-size: 12px; white-space: nowrap; display: flex; align-items: center; justify-content: center; }
+  .lead-filter-count { min-width: 17px; height: 17px; margin-left: 3px; padding: 0 4px; }
   .lead-card { padding: 9px 11px; }
   .lead-list { gap: 7px; }
-  .lead-filters { gap: 4px; }
-  .lead-filters .btn { padding: 5px 8px; font-size: 12px; }
+  /* v1.1.88：看板返回胶囊在手机端也占位，避免压住线索/待办筛选栏 */
+  body.dash-drill .main-content { padding-top: 44px; }
   .lead-last-follow { margin-top: 6px; padding: 5px 8px; font-size: 11px; }
 }
 /* 客户总表：已关注行/卡片高亮（ starred 行及其 td 都要上色，避免 table 渲染被 td 透明覆盖） */
@@ -2643,7 +2638,9 @@ td.col-followup-content { position: relative; }
 .modal-footer { padding: 14px 18px; display: flex; gap: 10px; justify-content: flex-end; border-top: 1px solid var(--border); flex-shrink: 0; }
 /* 确认弹窗层级高于其他弹窗，避免被遮挡 */
 #todoModal { z-index: 350; }
-#customerPickerModal { z-index: 360; }
+/* v1.1.88：重挂 body 后必须自带足够层级，才不会落到 dynModal/syncModal(450) 下面 */
+#customerPickerModal, #cityPickerModal { z-index: 520; }
+#updateModal { z-index: 470; }
 #confirmModal { z-index: 2000; }
 #dynModal { z-index: 450; }
 #syncModal { z-index: 450; }
@@ -4184,6 +4181,11 @@ button.fu-att-chip:hover { border-color: var(--primary-light); }
                                 <div class="settings-card-title" data-page-node-id="Cr0qkjsVLEtCgLvFKcTCQe">导入导出</div>
                                 <div class="settings-card-desc" data-page-node-id="DJAijBAXHYwAZ79Ka6su7D">全量数据 · JSON / CSV</div>
                             </div>
+                            <div class="settings-card" id="cloudBackupCenterCard" onclick="window._crm.closeSettingsCenter();window._crm.openCloudBackupCenter()" data-page-node-id="cloudBackupCenterCard">
+                                <div class="settings-card-icon" style="background:#E0F2FE;color:#0369A1;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/><polyline points="4 14 8 14 8 18"/><polyline points="20 10 16 10 16 6"/></svg></div>
+                                <div class="settings-card-title">云端备份</div>
+                                <div class="settings-card-desc">云端快照 · 查看 / 恢复 / 删除</div>
+                            </div>
                             <div class="settings-card" onclick="window._crm.closeSettingsCenter();window._crm.openManualBackupModal()" data-page-node-id="Cr52QWN32Cj1JjqUHnLGms">
                                 <div class="settings-card-icon" style="background:#ECFDF5;color:#059669;" data-page-node-id="pKzZXwjLv8dd1FDnQY84qi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" data-page-node-id="agJFnV8kHLuw22AFQhnCEo"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" data-page-node-id="dVujYf5sHT3RqO0XpEEieV"/><polyline points="7 10 12 15 17 10" data-page-node-id="CkG94OqL7HaTUDGFCbiKoQ"/><line x1="12" y1="15" x2="12" y2="3" data-page-node-id="g6yCfT21wJmctmKJQY9WXi"/></svg></div>
                                 <div class="settings-card-title" data-page-node-id="F9BcDVWiQqNm2dlHv2fbrF">手动备份</div>
@@ -4428,28 +4430,28 @@ button.fu-att-chip:hover { border-color: var(--primary-light); }
                 <div class="dash-section" data-page-node-id="0Fky5X0mP0FtqaDTZQViM6">
                     <div class="dash-section-title" data-page-node-id="hZQWe2Ph543U977TnfYUZv">待办概览</div>
                     <div class="stats-cards" id="todoStatsCards" data-page-node-id="ekD9htMrAeyl0g3xmOGpXZ">
-                    <div class="stat-card clickable" style="background:linear-gradient(135deg,#f0fdf4,#dcfce7);" onclick="window._crm.navigateTo('todos',{todoStatus:'pending'})" data-page-node-id="XQGfwIqpkUAd7NAM2DqJsc">
+                    <div class="stat-card clickable" style="background:linear-gradient(135deg,#f0fdf4,#dcfce7);" onclick="window._crm.navigateTo('todos',{todoStatus:'pending',fromDashboard:true})" data-page-node-id="XQGfwIqpkUAd7NAM2DqJsc">
                         <div class="stat-icon" data-page-node-id="4lbxATDRGuCtDGfHUPCq8F"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2" data-page-node-id="FwE7SXWaXNtNonaCWkmpPD"><path d="M9 11l3 3L22 4" data-page-node-id="zCgPeMDfDeUNpUDAHMlRzB"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" data-page-node-id="n0N949F2igNMF9xQKwCkUe"/></svg></div>
                         <div class="stat-info" data-page-node-id="FSCGkbOIuYV70EWDIGx5p1">
                             <div class="stat-value" id="statTodoPending" data-page-node-id="bc5xnQU9Mdmit2aIMfFr2M">0</div>
                             <div class="stat-label" data-page-node-id="IblWseSJYE1S5hEpth3HdC">待办-待开始</div>
                         </div>
                     </div>
-                    <div class="stat-card clickable" style="background:linear-gradient(135deg,#eff6ff,#dbeafe);" onclick="window._crm.navigateTo('todos',{todoStatus:'in_progress'})" data-page-node-id="Otla03cCgJra45FOHn2Rh8">
+                    <div class="stat-card clickable" style="background:linear-gradient(135deg,#eff6ff,#dbeafe);" onclick="window._crm.navigateTo('todos',{todoStatus:'in_progress',fromDashboard:true})" data-page-node-id="Otla03cCgJra45FOHn2Rh8">
                         <div class="stat-icon" data-page-node-id="U3D7SywU1WV0oDzLXHMX4H"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" data-page-node-id="FGghoQ6eJujKEqf72OvNPq"><circle cx="12" cy="12" r="10" data-page-node-id="5owVmSVrDpXDeIdfb6eD1i"/><polyline points="12 6 12 12 16 14" data-page-node-id="YjiqOAwosLTVtWna654cLl"/></svg></div>
                         <div class="stat-info" data-page-node-id="G2TxyAj9FDUbFhzXNeiEAg">
                             <div class="stat-value" id="statTodoProgress" data-page-node-id="EbUYpuU20LfYR7Xtfaq9cx">0</div>
                             <div class="stat-label" data-page-node-id="hm3id32aDNJGX5rTL4CSGK">待办-进行中</div>
                         </div>
                     </div>
-                    <div class="stat-card clickable" style="background:linear-gradient(135deg,#fef2f2,#fecaca);" onclick="window._crm.navigateTo('todos',{todoStatus:'overdue'})" data-page-node-id="kDSKGSfPdRAC0q1CXdA6ry">
+                    <div class="stat-card clickable" style="background:linear-gradient(135deg,#fef2f2,#fecaca);" onclick="window._crm.navigateTo('todos',{todoStatus:'overdue',fromDashboard:true})" data-page-node-id="kDSKGSfPdRAC0q1CXdA6ry">
                         <div class="stat-icon" data-page-node-id="niirkke9LIEkc9YxYfMxqD"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2" data-page-node-id="XyDT7cKydzynA9FFTHAkX7"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" data-page-node-id="7zUUVkPfaCgki72sLBsLsC"/><line x1="12" y1="9" x2="12" y2="13" data-page-node-id="VmfzrHm96sjMLpMDAJD7vJ"/><line x1="12" y1="17" x2="12.01" y2="17" data-page-node-id="zSQA79mGNISOefZgTpD8k3"/></svg></div>
                         <div class="stat-info" data-page-node-id="BoPHLnMqa80KtynLAKX46p">
                             <div class="stat-value" id="statTodoOverdue" data-page-node-id="SupYpmVEj0K8tmCvGAggfj">0</div>
                             <div class="stat-label" data-page-node-id="H9j09YSifXn8dn7caLF0jH">待办-已逾期</div>
                         </div>
                     </div>
-                    <div class="stat-card clickable" style="background:linear-gradient(135deg,#f9fafb,#e5e7eb);" onclick="window._crm.navigateTo('todos',{todoStatus:'completed'})" data-page-node-id="4obRgOLaU2zab3wKW5Qzkd">
+                    <div class="stat-card clickable" style="background:linear-gradient(135deg,#f9fafb,#e5e7eb);" onclick="window._crm.navigateTo('todos',{todoStatus:'completed',fromDashboard:true})" data-page-node-id="4obRgOLaU2zab3wKW5Qzkd">
                         <div class="stat-icon" data-page-node-id="3yQ7QjfSI4pXbaBM2UoLV4"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2" data-page-node-id="fBLWP8C9npSIlYXw6PWbc1"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" data-page-node-id="VJQTlltoYFGDgtNUNHMNSG"/><polyline points="22 4 12 14.01 9 11.01" data-page-node-id="CKfBGPgCdMsHUD0rrRMQNQ"/></svg></div>
                         <div class="stat-info" data-page-node-id="WcooiHSknVEDTe0j3pthCZ">
                             <div class="stat-value" id="statTodoCompleted" data-page-node-id="AXIltIlJBiS5PRqiLXS0bh">0</div>
@@ -4566,15 +4568,14 @@ button.fu-att-chip:hover { border-color: var(--primary-light); }
             <!-- 转介绍线索（独立视图：与客户总表隔离，不计入客户统计） -->
             <div class="page hidden" id="page-leads">
                 <div class="lead-toolbar">
-                    <div class="lead-stats" id="leadStats"></div>
                     <div class="lead-toolbar-row">
                         <div class="lead-filters" id="leadFilters">
-                            <button type="button" class="btn btn-sm btn-primary" data-lead-filter="all">全部</button>
-                            <button type="button" class="btn btn-sm btn-secondary" data-lead-filter="mine">我建联</button>
-                            <button type="button" class="btn btn-sm btn-secondary" data-lead-filter="partner">等伙伴</button>
-                            <button type="button" class="btn btn-sm btn-secondary" data-lead-filter="overdue">超期</button>
-                            <button type="button" class="btn btn-sm btn-secondary" data-lead-filter="converted">已转正</button>
-                            <button type="button" class="btn btn-sm btn-secondary" data-lead-filter="discarded">已作废</button>
+                            <button type="button" class="btn btn-sm btn-primary" data-lead-filter="all">全部<span class="lead-filter-count">0</span></button>
+                            <button type="button" class="btn btn-sm btn-secondary" data-lead-filter="mine">我建联<span class="lead-filter-count">0</span></button>
+                            <button type="button" class="btn btn-sm btn-secondary" data-lead-filter="partner">等伙伴<span class="lead-filter-count">0</span></button>
+                            <button type="button" class="btn btn-sm btn-secondary" data-lead-filter="overdue">超期<span class="lead-filter-count">0</span></button>
+                            <button type="button" class="btn btn-sm btn-secondary" data-lead-filter="converted">已转正<span class="lead-filter-count">0</span></button>
+                            <button type="button" class="btn btn-sm btn-secondary" data-lead-filter="discarded">已作废<span class="lead-filter-count">0</span></button>
                         </div>
                     </div>
                 </div>
@@ -5684,6 +5685,7 @@ button.fu-att-chip:hover { border-color: var(--primary-light); }
     <div class="modal-overlay" id="backupRestoreModal" data-page-node-id="aCmooeUObvtYtcSe9TDEoa">
         <div class="modal" data-page-node-id="JX0B7oH6uiOe2ZRVSyjCF7">
             <div class="modal-header" data-page-node-id="zxGOzji26FMjp0QzAnNvnO">
+                <button class="settings-back-btn" onclick="window._crm.backToSettings()">‹ 设置</button>
                 <h2 class="modal-title" data-page-node-id="6An1NF6stbyIoEepZAHKoE">从备份恢复</h2>
                 <button class="modal-close" id="backupRestoreModalClose" data-page-node-id="eruIkGYdOenw9l3rm2lb6f">&times;</button>
             </div>
@@ -7368,7 +7370,7 @@ function updateDashBackCapsule() {
     ensureDashBackCapsule();
     const el = document.getElementById('dashBackCapsule');
     if (!el) return;
-    const show = drillFromDashboard && (currentPage === 'customers' || currentPage === 'todos' || currentPage === 'followups');
+    const show = drillFromDashboard && (currentPage === 'customers' || currentPage === 'todos' || currentPage === 'followups' || currentPage === 'leads');
     el.classList.toggle('hidden', !show);
     // 桌面端：胶囊显示期间页面内容整体下移一行，避免胶囊（固定于 header 正下方）压住统计卡等内容
     document.body.classList.toggle('dash-drill', show);
@@ -7393,6 +7395,8 @@ function navigateTo(page, opts) {
     if (page === 'report') page = 'plan';
     currentPage = page;
     drillFromDashboard = false;
+    // v1.1.88：看板下钻显式传 fromDashboard，避免被上面的重置清掉（铁律1：绑真实来源）
+    if (opts && opts.fromDashboard) drillFromDashboard = true;
     document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
     document.getElementById('page-' + page).classList.remove('hidden');
     document.getElementById('pageTitle').textContent = PAGE_TITLES[page] || '';
@@ -9932,6 +9936,7 @@ let _citySuggestScrollBound = false;
 let _citySuggestSuppressUntil = 0;
 
 function openCityPicker() {
+    mountOverlayToBody('cityPickerModal');
     hideCityInputSuggest();
     const search = document.getElementById('cityPickerSearch');
     if (search) {
@@ -10182,6 +10187,7 @@ let customerPickerOnPick = null; // 选中客户名后的回调，由调用方�
 
 // 通用客户选择弹层：与「待办」完全一致（全部/最近跟进 Tab、跟进/待办计数、可自由输入）
 function openCustomerPickerWith(opts) {
+    mountOverlayToBody('customerPickerModal');
     opts = opts || {};
     currentCustomerPickerTab = opts.tab || 'all';
     customerPickerOnPick = (typeof opts.onPick === 'function') ? opts.onPick : null;
@@ -15678,6 +15684,7 @@ function renderHistoryRetentionRow() {
     else { limitEl.style.display = ''; if (hintEl) hintEl.textContent = modeEl.value === 'days' ? '保留最近 N 天' : '保留最近 N 条（默认 2000）'; }
 }
 function openBackupRestoreModal() {
+    mountOverlayToBody('backupRestoreModal');
     loadBackupSettings();
     // 缓存仅在其真实来源与当前备份目标一致时复用；否则强制重新拉取（修复：切换目标后弹窗沿用旧目标数据、徽标却标成新目标）
     const _cacheUsable = Array.isArray(_backupArrCache) && (_backupArrSource === 'webdav' || _backupArrSource === 'gist') && _backupArrSource === getBackupTarget();
@@ -15685,6 +15692,12 @@ function openBackupRestoreModal() {
     var m = document.getElementById('backupRestoreModal'); if (m) m.classList.add('show');
 }
 function closeBackupRestoreModal() { var m = document.getElementById('backupRestoreModal'); if (m) m.classList.remove('show'); }
+// 设置中心「云端备份」独立入口：直接打开云端备份列表（快照查看 / 恢复 / 删除）
+function openCloudBackupCenter() {
+    mountOverlayToBody('backupRestoreModal');
+    openBackupRestoreModal();
+    var m = document.getElementById('backupRestoreModal'); if (m) m.classList.add('show');
+}
 async function renderBackupModalList(providedArr) {
     var listEl = document.getElementById('backupModalList');
     var emptyEl = document.getElementById('backupModalEmpty');
@@ -16282,6 +16295,18 @@ function closeSyncModal() {
 }
 
 /* ===== 批16：设置中心子页面 ===== */
+/* v1.1.88：#syncModal 末尾未闭合，后续 9 个弹窗 markup 全被 HTML 解析器塞进它的 .modal-body。
+   父级 .modal-overlay 无 .show 时 opacity:0 / visibility:hidden / pointer-events:none，
+   子弹窗自己加 .show 也看不见（铁律30）→ 设置中心点「操作日志 / 手动备份」等像卡住、云端备份像丢了。
+   统一在初始化 + 每个 open 函数里幂等重挂 body（移动节点，监听器不丢）。 */
+var _NESTED_OVERLAY_IDS = ['backupRestoreModal', 'manualBackupModal', 'syncLogModal', 'operationLogModal',
+    'importExportModal', 'syncConflictModal', 'cityPickerModal', 'customerPickerModal', 'updateModal'];
+function mountOverlayToBody(id) {
+    var m = document.getElementById(id);
+    if (m && m.parentElement !== document.body) document.body.appendChild(m);
+    return m;
+}
+function mountAllNestedOverlays() { _NESTED_OVERLAY_IDS.forEach(mountOverlayToBody); }
 /* 备份弹窗按同步通道动态显示：WebDAV 模式下备份走坚果云等网盘（与云端同步共用凭据），
    Gist 输入框不生效，须隐藏并给出 WebDAV 目标提示，避免界面与实际行为不一致造成误读 */
 function renderBackupModalByProvider() {
@@ -16315,6 +16340,7 @@ function updateAutoBackupControlState() {
     if (abH) abH.disabled = !_abWebdav;
 }
 function openManualBackupModal() {
+    mountOverlayToBody('manualBackupModal');
     loadBackupSettings();
     renderBackupModalByProvider();
     setBackupTargetActive();
@@ -16355,16 +16381,16 @@ function loadBackupOverview() {
     })();
 }
 function closeManualBackupModal() { const m = document.getElementById('manualBackupModal'); if (m) m.classList.remove('show'); }
-function openSyncLogModal() { renderSyncLog(); const m = document.getElementById('syncLogModal'); if (m) m.classList.add('show'); }
+function openSyncLogModal() { const sm = mountOverlayToBody('syncLogModal'); renderSyncLog(); if (sm) sm.classList.add('show'); }
 function closeSyncLogModal() { const m = document.getElementById('syncLogModal'); if (m) m.classList.remove('show'); }
-function openOperationLogModal() { renderOperationLog(); const m = document.getElementById('operationLogModal'); if (m) m.classList.add('show'); }
+function openOperationLogModal() { const om = mountOverlayToBody('operationLogModal'); renderOperationLog(); if (om) om.classList.add('show'); }
 function closeOperationLogModal() { const m = document.getElementById('operationLogModal'); if (m) m.classList.remove('show'); }
-function openImportExportModal() { const m = document.getElementById('importExportModal'); if (m) m.classList.add('show'); }
+function openImportExportModal() { const m = mountOverlayToBody('importExportModal'); if (m) m.classList.add('show'); }
 function closeImportExportModal() { const m = document.getElementById('importExportModal'); if (m) m.classList.remove('show'); }
 function openSettingsCenter() { const m = document.getElementById('settingsCenterModal'); if (m) m.classList.add('show'); }
 function closeSettingsCenter() { const m = document.getElementById('settingsCenterModal'); if (m) m.classList.remove('show'); }
 function backToSettings() {
-    ['syncModal','manualBackupModal','syncLogModal','operationLogModal','importExportModal','dynModal','attManageModal'].forEach(function(id){ var m = document.getElementById(id); if (m) m.classList.remove('show'); });
+    ['syncModal','manualBackupModal','backupRestoreModal','syncLogModal','operationLogModal','importExportModal','dynModal','attManageModal'].forEach(function(id){ var m = document.getElementById(id); if (m) m.classList.remove('show'); });
     openSettingsCenter();
 }
 
@@ -17739,10 +17765,13 @@ function getLeadStats() {
     const list = getLeads().filter(function (x) { return !x.archived; });
     return {
         total: list.length,
+        // v1.1.88：筛选角标口径——全部=非终态（已转正/已作废不计入），另给已作废单独计数
+        activeTotal: list.filter(function (x) { return !isLeadStageEnd(x.stage); }).length,
         mine: list.filter(function (x) { return x.owner === LEAD_OWNER_MINE && !isLeadStageEnd(x.stage); }).length,
         partner: list.filter(function (x) { return x.owner === LEAD_OWNER_PARTNER && !isLeadStageEnd(x.stage); }).length,
         overdue: list.filter(function (x) { return isLeadOverdue(x); }).length,
-        converted: list.filter(function (x) { return x.stage === LEAD_STAGE_CONVERTED; }).length
+        converted: list.filter(function (x) { return x.stage === LEAD_STAGE_CONVERTED; }).length,
+        discarded: list.filter(function (x) { return x.stage === LEAD_STAGE_DISCARDED; }).length
     };
 }
 
@@ -17954,9 +17983,9 @@ function updateLeadBadges() {
     });
 }
 // 跳到线索页并套用筛选
-function openLeadsWithFilter(filter) {
+function openLeadsWithFilter(filter, fromDashboard) {
     leadFilter = filter || 'all';
-    try { navigateTo('leads'); } catch (e) { renderLeads(); }
+    try { navigateTo('leads', fromDashboard ? { fromDashboard: true } : undefined); } catch (e) { renderLeads(); }
 }
 // 待办页顶部「转介绍线索」提示条（顺带把催办入口摆到日常页面）
 function renderLeadTodoHint() {
@@ -17994,33 +18023,29 @@ function renderLeads() {
     // 事件绑定（幂等，内部有 _leadBound 标记）
     try { bindLeadEvents(); } catch (e) { console.error('[leads] 事件绑定失败', e); }
     const stats = getLeadStats();
-    // 统计卡（窄屏用短标签，单行展示，尽量把空间留给线索本身）
-    const statsEl = document.getElementById('leadStats');
-    if (statsEl) {
-        const stat = function (full, short, val, cls) {
-            return '<div class="lead-stat"><span class="lead-stat-label"><span class="lead-stat-label-full">' + full + '</span><span class="lead-stat-label-short">' + short + '</span></span>' +
-                '<span class="lead-stat-value' + (cls ? ' ' + cls : '') + '">' + val + '</span></div>';
-        };
-        statsEl.innerHTML =
-            stat('待我建联', '待建联', stats.mine, '') +
-            stat('等伙伴建联', '等伙伴', stats.partner, '') +
-            stat('超期未跟进', '超期', stats.overdue, stats.overdue ? 'lead-stat-danger' : '') +
-            stat('已转正', '已转正', stats.converted, 'lead-stat-success');
-    }
+    // v1.1.88：统计移到筛选按钮后面，顶部不再单独占一行；「全部」不含已转正/已作废
+    const filterCounts = {
+        all: stats.activeTotal, mine: stats.mine, partner: stats.partner,
+        overdue: stats.overdue, converted: stats.converted, discarded: stats.discarded
+    };
     // 顶部标题栏按钮：复用地面的「+」+ 线索页专属 ⋮ 菜单（与搜索/设置同栏）
     const headerAddBtn = document.getElementById('headerAddBtn');
     if (headerAddBtn) { headerAddBtn.classList.remove('hidden'); headerAddBtn.dataset.targetPage = 'leads'; }
     const moreWrap = document.getElementById('leadHeaderMoreWrap');
     if (moreWrap) moreWrap.style.display = '';
-    // 筛选按钮高亮
+    // 筛选按钮高亮 + 数字角标（按钮本身不重建，事件监听器不丢）
     document.querySelectorAll('[data-lead-filter]').forEach(function (el) {
-        const on = el.getAttribute('data-lead-filter') === leadFilter;
+        const key = el.getAttribute('data-lead-filter');
+        const on = key === leadFilter;
         el.className = 'btn btn-sm ' + (on ? 'btn-primary' : 'btn-secondary');
+        const badge = el.querySelector('.lead-filter-count');
+        if (badge) badge.textContent = String(filterCounts[key] || 0);
     });
-    // 过滤
-    let list = getLeads();
-    if (leadFilter === 'mine') list = list.filter(function (x) { return x.owner === LEAD_OWNER_MINE; });
-    else if (leadFilter === 'partner') list = list.filter(function (x) { return x.owner === LEAD_OWNER_PARTNER; });
+    // 过滤：统计口径与列表口径必须一致（归档线索不出现在任何筛选里）
+    let list = getLeads().filter(function (x) { return !x.archived; });
+    if (leadFilter === 'all') list = list.filter(function (x) { return !isLeadStageEnd(x.stage); });
+    else if (leadFilter === 'mine') list = list.filter(function (x) { return x.owner === LEAD_OWNER_MINE && !isLeadStageEnd(x.stage); });
+    else if (leadFilter === 'partner') list = list.filter(function (x) { return x.owner === LEAD_OWNER_PARTNER && !isLeadStageEnd(x.stage); });
     else if (leadFilter === 'overdue') list = list.filter(function (x) { return isLeadOverdue(x); });
     else if (leadFilter === 'converted') list = list.filter(function (x) { return x.stage === LEAD_STAGE_CONVERTED; });
     else if (leadFilter === 'discarded') list = list.filter(function (x) { return x.stage === LEAD_STAGE_DISCARDED; });
@@ -20382,6 +20407,7 @@ function showConflictModal(remoteData) {
         if (!f.same) conflictChoices[rec.key + '|' + f.key] = 'local';
     }));
     renderConflictModal();
+    mountOverlayToBody('syncConflictModal');
     document.getElementById('syncConflictModal').classList.add('show');
 }
 
@@ -20568,7 +20594,7 @@ function bindEvents() {
     // 看板「转介绍线索」卡片下钻：跳到线索页并套用对应筛选
     document.querySelectorAll('.stat-card[data-lead-drill]').forEach(card => {
         card.addEventListener('click', () => {
-            openLeadsWithFilter(card.dataset.leadDrill);
+            openLeadsWithFilter(card.dataset.leadDrill, true);
         });
     });
 
@@ -21041,6 +21067,8 @@ function bindEvents() {
         }, { passive: true });
     });
 
+    // 初始化：把被 #syncModal 误吞的弹窗统一重挂 body（铁律30）
+    mountAllNestedOverlays();
     // 同步设置
     document.getElementById('syncModalClose').addEventListener('click', closeSyncModal);
     document.getElementById('manualBackupClose').addEventListener('click', closeManualBackupModal);
@@ -22440,6 +22468,7 @@ window._crm = {
     closeSettingsCenter,
     backToSettings,
     openManualBackupModal,
+    openCloudBackupCenter,
     openSyncLogModal,
     closeSyncLogModal,
     openOperationLogModal,
@@ -22798,7 +22827,7 @@ function closeChangelog() {
 function setupUpdaterUI() {
     if (!(window.electronAPI && window.electronAPI.updater)) return;
     var u = window.electronAPI.updater;
-    var modal = document.getElementById('updateModal');
+    var modal = mountOverlayToBody('updateModal');
     var bar = document.getElementById('updateBar');
     var pct = document.getElementById('updatePct');
     var sub = document.getElementById('updateSub');
