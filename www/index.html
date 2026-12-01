@@ -1145,6 +1145,103 @@ td.col-name .customer-name-cell { display: block; }
 }
 .cust-star:active { transform: translateY(-50%) scale(1.2); }
 .cust-star.starred { color: #f59e0b; }
+/* ===== 转介绍线索（独立视图）：工具栏 / 卡片 / 弹窗 ===== */
+.lead-toolbar { margin-bottom: 12px; }
+.lead-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+.lead-stat { background: var(--gray-50, #F9FAFB); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
+.lead-stat-label { display: block; font-size: 12px; font-weight: 500; color: var(--text-secondary); margin-bottom: 2px; }
+.lead-stat-value { display: block; font-size: 20px; font-weight: 700; color: var(--primary); font-variant-numeric: tabular-nums; line-height: 1.3; }
+.lead-stat-value.lead-stat-danger { color: #EF4444; }
+.lead-stat-value.lead-stat-success { color: #10B981; }
+.lead-toolbar-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.lead-filters { display: flex; gap: 6px; flex-wrap: wrap; flex: 1 1 auto; min-width: 0; }
+.lead-actions { display: flex; gap: 6px; flex-wrap: wrap; flex: 0 0 auto; }
+.lead-note { font-size: 12px; color: var(--text-secondary); line-height: 1.6; }
+.lead-list { display: flex; flex-direction: column; gap: 10px; }
+.lead-card { background: var(--card-bg, #fff); border: 1px solid var(--border); border-radius: var(--radius, 12px); padding: 12px 14px; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.lead-card-overdue { border-left: 3px solid #EF4444; background: #FEF2F2; }
+.lead-card-main { display: flex; gap: 12px; align-items: flex-start; flex: 1 1 260px; min-width: 0; }
+.lead-avatar { width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; flex: none; }
+.lead-card-body { flex: 1 1 auto; min-width: 0; }
+.lead-card-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.lead-name { font-size: 15px; font-weight: 600; color: var(--text); }
+.lead-phone { font-size: 13px; color: var(--text-secondary); margin-top: 2px; }
+.lead-badge { font-size: 11px; font-weight: 500; color: var(--text-secondary); background: var(--gray-100, #F3F4F6); border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
+.lead-badge-overdue { color: #B91C1C; background: #FEE2E2; }
+.lead-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.lead-chip { font-size: 11px; color: var(--text-secondary); background: var(--gray-100, #F3F4F6); border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
+.lead-chip-referrer { background: #EFF6FF; color: #1D4ED8; }
+.lead-note-inline { font-size: 12px; color: var(--text-secondary); margin-top: 6px; line-height: 1.6; }
+.lead-card-actions { display: flex; gap: 6px; flex-wrap: wrap; flex: 0 0 auto; align-self: center; }
+.lead-owner-pick { display: flex; gap: 8px; flex-wrap: wrap; }
+.lead-stage-pick { display: flex; flex-wrap: wrap; gap: 6px; }
+.lead-stage-btn { font-size: 12px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--card-bg, #fff); color: var(--text-secondary); cursor: pointer; }
+.lead-stage-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+.lead-stage-start { border-style: dashed; }
+.lead-stage-end { border-style: dashed; }
+.lead-history { font-size: 12px; color: var(--text-secondary); line-height: 1.7; max-height: 160px; overflow-y: auto; }
+.lead-history-item { padding: 3px 0; border-bottom: 1px solid var(--border); }
+.lead-history-time { color: var(--text-tertiary, #9CA3AF); margin-right: 6px; }
+.lead-stages-list { border: 1px solid var(--border); border-radius: var(--radius, 12px); padding: 10px 12px; }
+.lead-stage-fixed { font-size: 13px; color: var(--text-secondary); padding: 6px 0; display: flex; justify-content: space-between; }
+.lead-stage-fixed span { font-size: 11px; color: var(--text-tertiary, #9CA3AF); }
+.lead-stage-row { display: flex; gap: 8px; align-items: center; padding: 4px 0; }
+.lead-stage-row .form-input { flex: 1 1 auto; min-width: 0; }
+.lead-stage-add { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
+.lead-stage-add .form-input { flex: 1 1 auto; min-width: 0; }
+.lead-modal { max-width: 520px; }
+/* 线索角标：侧边栏「转介绍线索」+ 手机端底部导航「线索」上的超期计数 */
+.lead-nav-badge {
+    position: absolute;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: #EF4444;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 17px;
+    text-align: center;
+    display: none;
+    pointer-events: none;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+}
+.lead-nav-badge.show { display: block; }
+.nav-item .lead-nav-badge { right: 14px; top: 50%; transform: translateY(-50%); }
+.bottom-nav-item .lead-nav-badge { top: 2px; right: calc(50% - 24px); }
+/* 侧边栏收起态（只显示图标）：角标挪到图标右上角 */
+body.sidebar-collapsed .nav-item .lead-nav-badge { display: none; }
+body.sidebar-collapsed .nav-item .lead-nav-badge.show { display: block; right: 4px; top: 4px; transform: none; }
+/* 待办页顶部「转介绍线索」提示条 */
+.lead-todo-hint {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius, 12px);
+    background: var(--gray-50, #F9FAFB);
+    font-size: 12px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    cursor: pointer;
+}
+.lead-todo-hint.show { display: flex; }
+.lead-todo-hint .lead-todo-num { font-weight: 700; color: var(--primary); font-variant-numeric: tabular-nums; }
+.lead-todo-hint .lead-todo-num.danger { color: #EF4444; }
+.lead-todo-hint .lead-todo-go { margin-left: auto; color: var(--primary); font-weight: 500; white-space: nowrap; }
+/* 窄屏兜底（铁律#14）：flex-wrap + flex-basis 保证卡片在窄屏不溢出 */
+@media (max-width: 768px) {
+  .lead-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lead-card { padding: 10px 12px; }
+  .lead-card-main { flex-basis: 100%; }
+  .lead-card-actions { flex-basis: 100%; justify-content: flex-end; }
+  .lead-toolbar-row { flex-direction: column; align-items: stretch; }
+  .lead-actions { justify-content: flex-end; }
+}
 /* 客户总表：已关注行/卡片高亮（ starred 行及其 td 都要上色，避免 table 渲染被 td 透明覆盖） */
 tr.customer-row.starred,
 tr.customer-row.starred td { background-color: #fef3c7; }
@@ -4162,6 +4259,11 @@ button.fu-att-chip:hover { border-color: var(--primary-light); }
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" data-page-node-id="IYMk0G95pJXABUVGKPPET8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" data-page-node-id="oOf4e9OFnbJA4SvEX77r82"/><circle cx="9" cy="7" r="4" data-page-node-id="ZyaSqRL3JQ7bTEb8irr8RD"/><path d="M23 21v-2a4 4 0 0 0-3-3.87" data-page-node-id="CAIFXlj7CAAHXxmAH5c8Hy"/><path d="M16 3.13a4 4 0 0 1 0 7.75" data-page-node-id="BbqeW2RpGx3EniYfcCI4FS"/></svg>
                     <span data-page-node-id="dQ3F6LhZrzJW1eG9LMPaxx">客户总表</span>
                 </li>
+                <li class="nav-item" data-page="leads">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>
+                    <span>转介绍线索</span>
+                    <span class="lead-nav-badge" id="leadNavBadgeSide"></span>
+                </li>
                 <li class="nav-item" data-page="plan" data-page-node-id="6VphDsAp1D0ByVpxRRSnzu">
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" data-page-node-id="3wbFGe4i7wUbH6MLtUsweF"><rect x="3" y="4" width="18" height="18" rx="2" ry="2" data-page-node-id="OzIfJY1LpKZY474mRvu9hy"/><line x1="16" y1="2" x2="16" y2="6" data-page-node-id="LPpKBA4UyL3ZqVCBrHdIM6"/><line x1="8" y1="2" x2="8" y2="6" data-page-node-id="pSZhAts6JGLZ03BGPBlIQa"/><line x1="3" y1="10" x2="21" y2="10" data-page-node-id="UB0TeWAY4imlF9Fr3U2ERS"/></svg>
                     <span data-page-node-id="nM5guMZEQDYISAriXbJ7kH">工作计划</span>
@@ -4222,6 +4324,40 @@ button.fu-att-chip:hover { border-color: var(--primary-light); }
                     </div>
                 </div>
                 </div><!-- /dash-section 核心指标 -->
+
+                <!-- 转介绍线索：多人推荐、只给姓名电话的待建联客户（独立实体，不进客户总表） -->
+                <div class="dash-section">
+                    <div class="dash-section-title">转介绍线索</div>
+                    <div class="stats-cards" style="margin-bottom:12px;">
+                    <div class="stat-card clickable" data-lead-drill="mine">
+                        <div class="stat-icon" style="background:linear-gradient(135deg,#dbeafe,#bfdbfe);color:#2563eb;">
+                            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>
+                        </div>
+                        <div class="stat-info">
+                            <div class="stat-value" id="statLeadMine" style="color:#2563eb;">0</div>
+                            <div class="stat-label">线索待我建联</div>
+                        </div>
+                    </div>
+                    <div class="stat-card clickable" data-lead-drill="partner">
+                        <div class="stat-icon" style="background:linear-gradient(135deg,#fef3c7,#fde68a);color:#b45309;">
+                            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 11h-6M16 3h6v6"/></svg>
+                        </div>
+                        <div class="stat-info">
+                            <div class="stat-value" id="statLeadPartner" style="color:#b45309;">0</div>
+                            <div class="stat-label">等伙伴建联</div>
+                        </div>
+                    </div>
+                    <div class="stat-card clickable" data-lead-drill="overdue">
+                        <div class="stat-icon" style="background:linear-gradient(135deg,#fee2e2,#fecaca);color:#dc2626;">
+                            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                        </div>
+                        <div class="stat-info">
+                            <div class="stat-value" id="statLeadOverdue" style="color:#dc2626;">0</div>
+                            <div class="stat-label">线索超期未跟进</div>
+                        </div>
+                    </div>
+                    </div>
+                </div>
 
                 <!-- 客户增长：本周/本月新增（可下钻） -->
                 <div class="dash-section" data-page-node-id="NHeUXt9zAc27PbVeVH2ZZx">
@@ -4393,6 +4529,28 @@ button.fu-att-chip:hover { border-color: var(--primary-light); }
             <!-- 客户总表 -->
             <div class="page hidden" id="page-customers" data-page-node-id="tUio8aSE6h7bFJtX0HYNsT">
                 <div class="customer-list" id="customerList" data-page-node-id="PSrsBm4oycrX2XhqliWwzO"></div>
+            </div>
+
+            <!-- 转介绍线索（独立视图：与客户总表隔离，不计入客户统计） -->
+            <div class="page hidden" id="page-leads">
+                <div class="lead-toolbar">
+                    <div class="lead-stats" id="leadStats"></div>
+                    <div class="lead-toolbar-row">
+                        <div class="lead-filters" id="leadFilters">
+                            <button type="button" class="btn btn-sm btn-primary" data-lead-filter="all">全部</button>
+                            <button type="button" class="btn btn-sm btn-secondary" data-lead-filter="mine">我建联</button>
+                            <button type="button" class="btn btn-sm btn-secondary" data-lead-filter="partner">等伙伴</button>
+                            <button type="button" class="btn btn-sm btn-secondary" data-lead-filter="overdue">超期</button>
+                            <button type="button" class="btn btn-sm btn-secondary" data-lead-filter="converted">已转正</button>
+                        </div>
+                        <div class="lead-actions">
+                            <button type="button" class="btn btn-sm btn-secondary" id="leadStagesBtn">自定义状态</button>
+                            <button type="button" class="btn btn-sm btn-primary" id="leadAddBtn">+ 记线索</button>
+                        </div>
+                    </div>
+                    <div class="lead-note" id="leadNote"></div>
+                </div>
+                <div class="lead-list" id="leadList"></div>
             </div>
 
             <!-- 跟进记录 -->
@@ -4606,6 +4764,7 @@ button.fu-att-chip:hover { border-color: var(--primary-light); }
             <!-- 待办事项 -->
             <div class="page hidden" id="page-todos" data-page-node-id="HuN3FNrp0VcZQLJv96s8Vc">
                 <div class="todo-stats" id="todoStats" data-page-node-id="AqsaugYcsn1KTeTEqb5UG4"></div>
+                <div class="lead-todo-hint" id="leadTodoHint"></div>
                 <div class="todo-toolbar" data-page-node-id="zIXWjqO9fFBwbcH2cBmsPC">
                     <div class="todo-view-toggle" data-page-node-id="huGsAAIjX1JiE9RjuvnfE1">
                         <button class="todo-view-btn active" data-view="list" id="todoListViewBtn" data-page-node-id="m8706xUDtJtCkQV8MVLc7e">
@@ -4715,6 +4874,11 @@ button.fu-att-chip:hover { border-color: var(--primary-light); }
             <div class="bottom-nav-item" data-page="customers" data-page-node-id="qFhZ1n4QAOUzDC5Sh6mtzJ">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" data-page-node-id="rj3Nrr9ty7gY4FFdehMWtr"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" data-page-node-id="TipTxkVfpETPNil1kKeKt4"/><circle cx="9" cy="7" r="4" data-page-node-id="WJMTANbQg4gOD0DRfawGUs"/><path d="M23 21v-2a4 4 0 0 0-3-3.87" data-page-node-id="wKV03j33r9GBhDvDFcV8ap"/><path d="M16 3.13a4 4 0 0 1 0 7.75" data-page-node-id="oetep8vQU0c1ehTVVfkeYg"/></svg>
                 <span data-page-node-id="IMXZ6WbVcIFiOFgyHqUN8o">客户</span>
+            </div>
+            <div class="bottom-nav-item" data-page="leads">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>
+                <span>线索</span>
+                <span class="lead-nav-badge" id="leadNavBadgeBottom"></span>
             </div>
             <div class="bottom-nav-item" data-page="plan" data-page-node-id="sS2WodbJM6uubLSfApWAcf">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" data-page-node-id="pwDwqG59oGuqhEYea69Doq"><rect x="3" y="4" width="18" height="18" rx="2" ry="2" data-page-node-id="zoO2IcLsJfaGicSyoZLBLu"/><line x1="16" y1="2" x2="16" y2="6" data-page-node-id="lliHUzRnuj3vNiMbt0BgYr"/><line x1="8" y1="2" x2="8" y2="6" data-page-node-id="ImRJ2o0QyQ5iT6Z417B9yK"/><line x1="3" y1="10" x2="21" y2="10" data-page-node-id="TN7lVPrds8GNqzRiup6CQv"/></svg>
@@ -6009,11 +6173,14 @@ let state = {
     reportCustomers: [],
     // 企业情报 V2：WorkBuddy 抓取后经 WebDAV 主同步体写入，App 只读展示（批次区分 / 客户关联）。
     intel: [],
+    // 转介绍线索（独立列表实体）：多人推荐、仅有姓名+电话、待建联的潜在客户。
+    // 与客户总表完全隔离：不进 customers、不进客户总表统计；转正后由用户手动去客户总表新建客户。
+    leads: [],
     reportDeleted: {},
     history: [],
     statuses: [],
     _meta: { lastModified: null, lastSyncedAt: null, deviceName: null },
-    _tombstones: { customers: {}, followups: {}, todos: {}, history: {}, dailyPlans: {}, focusItems: {}, intel: {} },
+    _tombstones: { customers: {}, followups: {}, todos: {}, history: {}, dailyPlans: {}, focusItems: {}, intel: {}, leads: {} },
     _changeLog: [],  // 变更日志：每条 { id, type, entity, name, data, timestamp, synced }
     _operationLog: []  // 系统操作日志：每条 { time, action, type }
 };
@@ -6555,10 +6722,12 @@ function loadData() {
             // 铁律#17 读写对称：saveData 持久化整个 state（含 intel），此处必须读回并确定性排序，
             // 否则每次启动情报被清空 / 两端 payload 顺序不同导致无限乒乓。
             state.intel = _normalizeIntel(Array.isArray(data.intel) ? data.intel : []);
+            // 转介绍线索：独立列表实体，读回即规范化（铁律#17 读写对称）
+            state.leads = _normalizeLeads(Array.isArray(data.leads) ? data.leads : []);
                 state.statuses = data.statuses || INITIAL_DATA.statuses || STATUS_CONFIG;
                 state._meta = data._meta || { lastModified: null, lastSyncedAt: null, deviceName: null };
                 if (!state._meta.deviceName) state._meta.deviceName = defaultDeviceName();
-                state._tombstones = data._tombstones || { customers: {}, followups: {}, todos: {}, history: {}, dailyPlans: {}, focusItems: {}, intel: {} };
+                state._tombstones = data._tombstones || { customers: {}, followups: {}, todos: {}, history: {}, dailyPlans: {}, focusItems: {}, intel: {}, leads: {} };
                 state._changeLog = data._changeLog || [];
                 state._operationLog = data._operationLog || [];
                 migrateData();
@@ -6587,10 +6756,12 @@ function loadData() {
                 state.reportCustomers = Array.isArray(data.reportCustomers) ? data.reportCustomers : [];
                 // 铁律#17 读写对称：saveData 持久化整个 state（含 intel），恢复路径同样必须读回。
                 state.intel = _normalizeIntel(Array.isArray(data.intel) ? data.intel : []);
+            // 转介绍线索：独立列表实体，读回即规范化（铁律#17 读写对称）
+            state.leads = _normalizeLeads(Array.isArray(data.leads) ? data.leads : []);
                 state.statuses = data.statuses || INITIAL_DATA.statuses || STATUS_CONFIG;
                     state._meta = data._meta || { lastModified: null, lastSyncedAt: null, deviceName: null };
                 if (!state._meta.deviceName) state._meta.deviceName = defaultDeviceName();
-                    state._tombstones = data._tombstones || { customers: {}, followups: {}, todos: {}, history: {}, dailyPlans: {}, focusItems: {}, intel: {} };
+                    state._tombstones = data._tombstones || { customers: {}, followups: {}, todos: {}, history: {}, dailyPlans: {}, focusItems: {}, intel: {}, leads: {} };
                 state._changeLog = data._changeLog || [];
                 state._operationLog = data._operationLog || [];
                 migrateData();
@@ -6634,10 +6805,12 @@ function loadData() {
             // 铁律#17 读写对称：saveData 持久化整个 state（含 intel），此处必须读回并确定性排序，
             // 否则每次启动情报被清空 / 两端 payload 顺序不同导致无限乒乓。
             state.intel = _normalizeIntel(Array.isArray(data.intel) ? data.intel : []);
+            // 转介绍线索：独立列表实体，读回即规范化（铁律#17 读写对称）
+            state.leads = _normalizeLeads(Array.isArray(data.leads) ? data.leads : []);
                 state.statuses = data.statuses || INITIAL_DATA.statuses || STATUS_CONFIG;
                 state._meta = data._meta || { lastModified: null, lastSyncedAt: null, deviceName: null };
                 if (!state._meta.deviceName) state._meta.deviceName = defaultDeviceName();
-                state._tombstones = data._tombstones || { customers: {}, followups: {}, todos: {}, history: {}, dailyPlans: {}, focusItems: {}, intel: {} };
+                state._tombstones = data._tombstones || { customers: {}, followups: {}, todos: {}, history: {}, dailyPlans: {}, focusItems: {}, intel: {}, leads: {} };
                 state._changeLog = data._changeLog || [];
                 state._operationLog = data._operationLog || [];
                 cleanTombstones();
@@ -6705,7 +6878,7 @@ function resetToInitial() {
     state.history = JSON.parse(JSON.stringify(INITIAL_DATA.history));
     state.statuses = JSON.parse(JSON.stringify(INITIAL_DATA.statuses || STATUS_CONFIG));
     state._meta = { lastModified: new Date().toISOString(), lastSyncedAt: null };
-    state._tombstones = { customers: {}, followups: {}, todos: {}, history: {}, dailyPlans: {}, focusItems: {}, intel: {} };
+    state._tombstones = { customers: {}, followups: {}, todos: {}, history: {}, dailyPlans: {}, focusItems: {}, intel: {}, leads: {} };
     state._changeLog = [];
     state._operationLog = [];
 }
@@ -7177,6 +7350,7 @@ function updateDashBackCapsule() {
 const PAGE_TITLES = {
     dashboard: '数据看板',
     customers: '客户总表',
+    leads: '转介绍线索',
     followups: '跟进记录',
     todos: '待办事项',
     plan: '工作计划',
@@ -7286,6 +7460,7 @@ function navigateTo(page, opts) {
         switch(page) {
             case 'dashboard': renderDashboard(); break;
             case 'customers': renderCustomers(); break;
+            case 'leads': renderLeads(); break;
             case 'followups': renderFollowups(); break;
             case 'todos': renderTodos(); break;
             case 'plan': renderPlan(); renderPlanRelated(); renderLastWeekRelated(); renderReportCustomers(); break;
@@ -7393,6 +7568,15 @@ function renderDashboard() {
     const elPlanCust = document.getElementById('statPlanCustomer');
     if (elPlanCust) elPlanCust.textContent = planCustomerCount;
 
+    // 转介绍线索统计（独立实体，不计入客户总表任何指标）
+    const leadStats = getLeadStats();
+    const elLeadMine = document.getElementById('statLeadMine');
+    if (elLeadMine) elLeadMine.textContent = leadStats.mine;
+    const elLeadPartner = document.getElementById('statLeadPartner');
+    if (elLeadPartner) elLeadPartner.textContent = leadStats.partner;
+    const elLeadOverdue = document.getElementById('statLeadOverdue');
+    if (elLeadOverdue) elLeadOverdue.textContent = leadStats.overdue;
+
     // 状态分布图
     renderStatusChart();
 
@@ -7415,6 +7599,8 @@ function renderDashboard() {
 
     // 待办数据统计
     renderDashboardTodos();
+    // 线索角标（超期条数）
+    try { updateLeadBadges(); } catch (e) { /* 忽略 */ }
 }
 
 function renderStatusChart() {
@@ -10286,7 +10472,7 @@ function deleteCustomer() {
     showConfirm(`确定要删除客户"${customer.name}"吗？相关的跟进记录也会被删除。`, () => {
         const deletedName = customer.name;
         // 墓碑：记录被删除的客户和跟进
-        if (!state._tombstones) state._tombstones = { customers: {}, followups: {}, todos: {}, history: {}, dailyPlans: {}, focusItems: {}, intel: {} };
+        if (!state._tombstones) state._tombstones = { customers: {}, followups: {}, todos: {}, history: {}, dailyPlans: {}, focusItems: {}, intel: {}, leads: {} };
         state._tombstones.customers[customer.id] = new Date().toISOString();
         const deletedFids = state.followups.filter(f => f.customer === customer.name).map(f => f.id);
         deletedFids.forEach(fid => {
@@ -13105,7 +13291,7 @@ function onPlanDel(e) {
             // 稳定 id 墓碑：直接用项自身稳定 id（data-id 已是完整 dp id，如 dp_next_mon_h…z），
             // 杜绝「重镜像时邻居前移被下标 id 误罩」的复活（铁律#16）。旧渲染无 data-id 时回退下标 id。
             const _dpId = (stableId && !_isLegacyPlanId(stableId)) ? stableId : _planItemId(wkey, day, idx);
-            if (!state._tombstones) state._tombstones = { customers: {}, followups: {}, todos: {}, history: {}, dailyPlans: {}, focusItems: {}, intel: {} };
+            if (!state._tombstones) state._tombstones = { customers: {}, followups: {}, todos: {}, history: {}, dailyPlans: {}, focusItems: {}, intel: {}, leads: {} };
             if (!state._tombstones.dailyPlans) state._tombstones.dailyPlans = {};
             state._tombstones.dailyPlans[_dpId] = new Date().toISOString();
         }
@@ -13562,7 +13748,7 @@ function deleteHistory(idx) {
     const h = state.history[idx];
     if (!h) return;
     showConfirm(`确定要删除"${h.week}"的历史记录吗？`, () => {
-        if (!state._tombstones) state._tombstones = { customers: {}, followups: {}, todos: {}, history: {}, dailyPlans: {}, focusItems: {}, intel: {} };
+        if (!state._tombstones) state._tombstones = { customers: {}, followups: {}, todos: {}, history: {}, dailyPlans: {}, focusItems: {}, intel: {}, leads: {} };
         if (!state._tombstones.history) state._tombstones.history = {};
         // 墓碑必须用记录 id（h.id）作 key，与 applyRemoteData 合并时按 h.id 过滤保持一致；
         // 之前用数组下标 idx 作 key，与合并过滤的 h.id 永不匹配，导致已删/已归档历史在下次同步被重新加回
@@ -13723,6 +13909,9 @@ function exportData(ext) {
             mode: 'backup',
             version: '3.0',
             appVersion: '客户跟进管理系统',
+            // 转介绍线索自定义状态：随备份一起保存，恢复后仍可继续用（否则备份还原后自定义档全丢）
+            leadStages: getCustomLeadStages(),
+            leadStagesAt: (state._meta && state._meta.leadStagesAt) || 0,
             counts: {
                 customers: state.customers.length,
                 followups: state.followups.length,
@@ -13739,6 +13928,8 @@ function exportData(ext) {
         history: state.history,
         // 情报走主同步体：输出前确定性排序 + 保留策略，保证两端 payload 逐字节一致（铁律#17）
         intel: _normalizeIntel(state.intel || []),
+        // 转介绍线索：输出前确定性排序（铁律#17：数组字段必须确定性排序，否则两端 payload 字节不一致 → ETag 抖动 → 无限乒乓）
+        leads: _normalizeLeads(state.leads || []),
         statuses: state.statuses,
         reportCustomers: state.reportCustomers,
         reportDeleted: state.reportDeleted || {},
@@ -13907,7 +14098,7 @@ function doImportData(data, counts, mode) {
             state.history = (data.history || []).map(h => ({ ...h }));
             state.statuses = (data.statuses && data.statuses.length) ? data.statuses : state.statuses;
             state.reportCustomers = (data.reportCustomers || []).map(r => ({ ...r }));
-            state._tombstones = data._tombstones || { customers: {}, followups: {}, todos: {}, history: {}, dailyPlans: {}, focusItems: {}, intel: {} };
+            state._tombstones = data._tombstones || { customers: {}, followups: {}, todos: {}, history: {}, dailyPlans: {}, focusItems: {}, intel: {}, leads: {} };
             state._changeLog = data._changeLog || [];
             // _operationLog 保留本地（恢复业务数据但不清操作日志）
             state._meta = Object.assign({}, keepMeta, data._meta || {});
@@ -14517,9 +14708,10 @@ function closeDynModal() {
 // 会把每条记录都误判成「两端都改过」→ 弹冲突横幅 → 自动同步 return 暂停 → 推不上去 → 云端永远是旧数据
 // → 每次同步继续误报（死锁）。v1.1.74 给 todo 加 tags 时漏改此处，实测误报 53 处，本版 bump 到 3 自动消解。
 // detectTrueConflicts 已有「格式不符 → 返回 [] 并在 applyRemoteData 末尾重建基准」的升级迁移机制。
-const SYNC_BASIS_FORMAT = 4;
+const SYNC_BASIS_FORMAT = 5;
 // v1.1.80：新增独立实体 intel，buildSyncBasis / detectTrueConflicts 的 basis 形状变化 → +1 强制一次性重建基准，
 // 避免旧基准残留导致「两端都改过」误报（历史事故：v1.1.74 加 tags 漏 bump → 53 处冲突横幅 + 同步自锁）。
+// v1.1.86：新增独立实体 lead（转介绍线索），同上 +1 强制重建基准。
 function _hashItem(entity, item, fieldsMap) {
     const map = fieldsMap || DIFF_FIELDS;
     const fields = (map && map[entity]) || Object.keys(item || {});
@@ -14701,6 +14893,8 @@ function buildSyncBasis(src) {
         todo: _hashMap(src.todos, 'todo', CONFLICT_FIELDS),
         history: _hashMap(src.history, 'history', CONFLICT_FIELDS),
         intel: _hashMap(src.intel || [], 'intel', CONFLICT_FIELDS),
+        // 转介绍线索：独立列表实体，逐条哈希（id 为稳定键），支持单条粒度冲突
+        lead: _hashMap(src.leads || [], 'lead', CONFLICT_FIELDS),
         // 每日计划 / 重点客户：独立列表实体，逐条哈希（id 为稳定键），支持单条粒度冲突，避免整表互相覆盖
         dailyPlan: _hashMap(src.dailyPlans || [], 'dailyPlan', CONFLICT_FIELDS),
         focus: _hashMap(src.focusItems || [], 'focus', CONFLICT_FIELDS),
@@ -14716,7 +14910,7 @@ function _basisFromEntities(src) {
     try {
         return buildSyncBasis({
             customers: src.customers, followups: src.followups, todos: src.todos, history: src.history,
-            intel: src.intel || [],
+            intel: src.intel || [], leads: src.leads || [],
             dailyPlans: src.dailyPlans || [], focusItems: src.focusItems || [],
             reportCustomers: src.reportCustomers || [], reportDeleted: src.reportDeleted || {},
             dashboardOrder: (src._meta && src._meta.dashboardOrder) || [],
@@ -14730,7 +14924,7 @@ function recordSyncBasis() {
         state._meta = state._meta || {};
         state._meta.syncBasis = buildSyncBasis({
             customers: state.customers, followups: state.followups, todos: state.todos, history: state.history,
-            intel: state.intel || [],
+            intel: state.intel || [], leads: state.leads || [],
             dailyPlans: state.dailyPlans, focusItems: state.focusItems,
             reportCustomers: state.reportCustomers, reportDeleted: state.reportDeleted,
             dashboardOrder: (state._meta && state._meta.dashboardOrder) || [],
@@ -14752,7 +14946,8 @@ function detectTrueConflicts(remote) {
         ['history', state.history, (remote.history || [])],
         ['dailyPlan', state.dailyPlans || [], (remote.dailyPlans || [])],
         ['focus', state.focusItems || [], (remote.focusItems || [])],
-        ['intel', state.intel || [], (remote.intel || [])]
+        ['intel', state.intel || [], (remote.intel || [])],
+        ['lead', state.leads || [], (remote.leads || [])]
     ].forEach((ent) => {
         const [name, localArr, remoteArr] = ent;
         const bMap = basis[name] || {};
@@ -14895,7 +15090,7 @@ function pushSettingsDebounced() {
 // ==================== 墓碑清理 ====================
 function cleanTombstones() {
     if (!state._tombstones) {
-        state._tombstones = { customers: {}, followups: {}, todos: {}, history: {}, dailyPlans: {}, focusItems: {}, intel: {} };
+        state._tombstones = { customers: {}, followups: {}, todos: {}, history: {}, dailyPlans: {}, focusItems: {}, intel: {}, leads: {} };
         return;
     }
     const cutoff = Date.now() - 30 * 24 * 3600 * 1000; // 30天
@@ -17200,7 +17395,7 @@ function unionTwoRemotes(list) {
         workPlan: primary.workPlan || { thisWeek: {}, nextWeek: {} },
         statuses: primary.statuses || [],
         reportCustomers: primary.reportCustomers || [],
-        _tombstones: { customers: {}, followups: {}, todos: {}, history: {}, dailyPlans: {}, focusItems: {}, intel: {} },
+        _tombstones: { customers: {}, followups: {}, todos: {}, history: {}, dailyPlans: {}, focusItems: {}, intel: {}, leads: {} },
         _changeLog: [], operationLog: []
     };
     [['customers', 'customer'], ['followups', 'followup'], ['todos', 'todo'], ['history', 'history']].forEach(function (pair) {
@@ -17376,6 +17571,669 @@ function _pruneIntel(arr) {
 }
 function getIntelBatches() { return _normalizeIntelBatches((state._meta && state._meta.intelBatches) || []); }
 function getIntelFetchRequest() { return (state._meta && state._meta.intelFetchRequest) || null; }
+
+// ==================== 转介绍线索（独立列表实体） ====================
+// 场景：多人推荐、只给了姓名和电话，尚未建联，需要频繁跟进催办。
+// 与客户总表完全隔离：不进 state.customers、不进客户总表统计、不参与情报抓取。
+// 转正后由用户手动去客户总表新建客户，程序不自动写入客户总表。
+
+// 建联归属
+const LEAD_OWNER_MINE = 'mine';    // 我建联
+const LEAD_OWNER_PARTNER = 'partner'; // 等伙伴建联
+// 固定的起止档（不可改、不可删）
+const LEAD_STAGE_FIRST = 'first';  // 待首次联系
+const LEAD_STAGE_CONTACTED = 'contacted'; // 已联系
+const LEAD_STAGE_CONVERTED = 'converted'; // 转正（终态）
+const LEAD_STAGE_DISCARDED = 'discarded'; // 作废（终态）
+// 默认下次跟进天数：录入/记跟进后默认「今日 + 3 天」
+const LEAD_DEFAULT_FOLLOW_DAYS = 3;
+// 自定义状态的默认项（用户可在「自定义状态管理」里增删改）
+const LEAD_DEFAULT_STAGES = [];
+
+// 线索状态列表：固定两档 + 固定两终态 + 用户自定义中间档（可增删改、顺序即流程顺序）
+function getLeadStages() {
+    const custom = (state._meta && Array.isArray(state._meta.leadStages)) ? state._meta.leadStages : [];
+    const out = [];
+    out.push({ key: LEAD_STAGE_FIRST, name: '待首次联系', fixed: true, kind: 'start' });
+    out.push({ key: LEAD_STAGE_CONTACTED, name: '已联系', fixed: true, kind: 'normal' });
+    custom.forEach(function (s) {
+        const key = (typeof s === 'string') ? s : (s && s.key);
+        const name = (typeof s === 'string') ? s : (s && s.name);
+        if (!key || !name) return;
+        out.push({ key: String(key), name: String(name), fixed: false, kind: 'normal' });
+    });
+    out.push({ key: LEAD_STAGE_CONVERTED, name: '转正', fixed: true, kind: 'end' });
+    out.push({ key: LEAD_STAGE_DISCARDED, name: '作废', fixed: true, kind: 'end' });
+    return out;
+}
+// 自定义状态（仅中间档，可增删改）
+function getCustomLeadStages() {
+    const custom = (state._meta && Array.isArray(state._meta.leadStages)) ? state._meta.leadStages : [];
+    const out = [];
+    custom.forEach(function (s) {
+        const key = (typeof s === 'string') ? s : (s && s.key);
+        const name = (typeof s === 'string') ? s : (s && s.name);
+        if (!key || !name) return;
+        out.push({ key: String(key), name: String(name) });
+    });
+    return out;
+}
+function getLeadStageName(key) {
+    const s = getLeadStages().filter(function (x) { return x.key === key; })[0];
+    return s ? s.name : (key || '待首次联系');
+}
+function isLeadStageEnd(key) {
+    return key === LEAD_STAGE_CONVERTED || key === LEAD_STAGE_DISCARDED;
+}
+// 规范化线索：字段补齐 + followLogs 确定性排序 + 主列表确定性排序（铁律#17）
+function _normalizeLeads(arr) {
+    const seen = {}, out = [];
+    (Array.isArray(arr) ? arr : []).forEach(function (x) {
+        if (!x || !x.id || seen[x.id]) return;
+        seen[x.id] = 1;
+        const logs = Array.isArray(x.followLogs) ? x.followLogs.filter(function (l) { return l && l.content; }).map(function (l) {
+            return {
+                content: String(l.content || ''),
+                at: l.at || '',
+                stage: l.stage || ''
+            };
+        }) : [];
+        // 跟进记录按时间升序（老的在前），同刻按内容字典序 → 两端顺序一致
+        logs.sort(function (a, b) {
+            const ta = String(a.at || ''), tb = String(b.at || '');
+            if (ta !== tb) return ta < tb ? -1 : 1;
+            return a.content < b.content ? -1 : (a.content > b.content ? 1 : 0);
+        });
+        out.push({
+            id: String(x.id),
+            name: String(x.name || ''),
+            phone: String(x.phone || ''),
+            referrer: String(x.referrer || ''),
+            owner: x.owner === LEAD_OWNER_PARTNER ? LEAD_OWNER_PARTNER : LEAD_OWNER_MINE,
+            stage: x.stage || LEAD_STAGE_FIRST,
+            note: String(x.note || ''),
+            nextFollowAt: x.nextFollowAt || '',
+            lastFollowAt: x.lastFollowAt || '',
+            followLogs: logs,
+            archived: !!x.archived,
+            createdAt: x.createdAt || '',
+            updatedAt: x.updatedAt || '',
+            _rev: parseInt(x._rev, 10) || 0
+        });
+    });
+    // 主列表确定性排序：按下次跟进日期（早的在前）→ 无日期排最后 → 再按 id 字典序
+    out.sort(function (a, b) {
+        const na = a.nextFollowAt || '9999-99-99', nb = b.nextFollowAt || '9999-99-99';
+        if (na !== nb) return na < nb ? -1 : 1;
+        return a.id < b.id ? -1 : (a.id > b.id ? 1 : 0);
+    });
+    return out;
+}
+// 今日+N 天的 YYYY-MM-DD
+function _leadDateAfterDays(days) {
+    const d = new Date();
+    d.setDate(d.getDate() + (parseInt(days, 10) || 0));
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return d.getFullYear() + '-' + m + '-' + day;
+}
+// 线索是否超期未跟进（有下次跟进日期且已过期，且未归档）
+function isLeadOverdue(lead) {
+    if (!lead || lead.archived) return false;
+    if (isLeadStageEnd(lead.stage)) return false;
+    if (!lead.nextFollowAt) return false;
+    const today = _leadDateAfterDays(0);
+    return String(lead.nextFollowAt) < today;
+}
+// 超期天数（未超期返回 0）
+function leadOverdueDays(lead) {
+    if (!isLeadOverdue(lead)) return 0;
+    const today = new Date(_leadDateAfterDays(0) + 'T00:00:00');
+    const due = new Date(String(lead.nextFollowAt) + 'T00:00:00');
+    return Math.max(0, Math.round((today.getTime() - due.getTime()) / 86400000));
+}
+function getLeads() { return _normalizeLeads(state.leads || []); }
+// 统计：待我建联 / 等伙伴建联 / 超期未跟进 / 已建联
+function getLeadStats() {
+    const list = getLeads().filter(function (x) { return !x.archived; });
+    return {
+        total: list.length,
+        mine: list.filter(function (x) { return x.owner === LEAD_OWNER_MINE && !isLeadStageEnd(x.stage); }).length,
+        partner: list.filter(function (x) { return x.owner === LEAD_OWNER_PARTNER && !isLeadStageEnd(x.stage); }).length,
+        overdue: list.filter(function (x) { return isLeadOverdue(x); }).length,
+        converted: list.filter(function (x) { return x.stage === LEAD_STAGE_CONVERTED; }).length
+    };
+}
+
+// -------- 线索增删改（走 recordChange → pending → push 传播） --------
+// 新建线索
+function addLead(data) {
+    const name = String((data && data.name) || '').trim();
+    const phone = String((data && data.phone) || '').trim();
+    if (!name) { showToast('请输入姓名'); return null; }
+    if (!phone) { showToast('请输入电话'); return null; }
+    const now = new Date().toISOString();
+    const lead = {
+        id: _entId('lead'),
+        name: name,
+        phone: phone,
+        referrer: String((data && data.referrer) || '').trim(),
+        owner: (data && data.owner === LEAD_OWNER_PARTNER) ? LEAD_OWNER_PARTNER : LEAD_OWNER_MINE,
+        stage: (data && data.stage) || LEAD_STAGE_FIRST,
+        note: String((data && data.note) || '').trim(),
+        // 下次跟进日期：未指定时默认今日 + 3 天（用户需求）
+        nextFollowAt: String((data && data.nextFollowAt) || '') || _leadDateAfterDays(LEAD_DEFAULT_FOLLOW_DAYS),
+        lastFollowAt: '',
+        followLogs: [],
+        archived: false,
+        createdAt: now,
+        updatedAt: now
+    };
+    // ⚠️ 顺序：先挂进原始数组 → recordChange（bump _rev）→ 再 _normalizeLeads。
+    // _normalizeLeads 会逐条重建新对象，若先规范化再 recordChange，bump 的是「已脱钩的旧对象」，
+    // _rev 永远丢在 state 之外 → 线索 _rev 恒为 0 → 跨端合并只能靠设备时钟裁决（时钟偏差即误判）。
+    state.leads = (state.leads || []).concat([lead]);
+    recordChange('add', 'lead', lead, lead.name, null);
+    state.leads = _normalizeLeads(state.leads);
+    logOperation('新增转介绍线索「' + lead.name + '」', 'info');
+    saveData();
+    return lead;
+}
+// 更新线索（合并式更新：只覆盖传入的字段）
+function updateLead(id, data) {
+    const list = state.leads || [];
+    const idx = list.findIndex(function (x) { return x.id === id; });
+    if (idx < 0) return null;
+    const prev = _clone(list[idx]);
+    const lead = list[idx];
+    if (data && data.name !== undefined) lead.name = String(data.name).trim();
+    if (data && data.phone !== undefined) lead.phone = String(data.phone).trim();
+    if (data && data.referrer !== undefined) lead.referrer = String(data.referrer).trim();
+    if (data && data.owner !== undefined) lead.owner = (data.owner === LEAD_OWNER_PARTNER) ? LEAD_OWNER_PARTNER : LEAD_OWNER_MINE;
+    if (data && data.stage !== undefined) lead.stage = data.stage || LEAD_STAGE_FIRST;
+    if (data && data.note !== undefined) lead.note = String(data.note).trim();
+    if (data && data.nextFollowAt !== undefined) lead.nextFollowAt = String(data.nextFollowAt) || '';
+    if (data && data.archived !== undefined) lead.archived = !!data.archived;
+    lead.updatedAt = new Date().toISOString();
+    // 先 recordChange（bump _rev，且 lead 仍在 list 内）再规范化，否则 _rev 会被 _normalizeLeads 的拷贝丢掉
+    recordChange('update', 'lead', lead, lead.name, prev);
+    state.leads = _normalizeLeads(list);
+    logOperation('更新转介绍线索「' + lead.name + '」', 'info');
+    saveData();
+    return lead;
+}
+// 记一次跟进：追加跟进记录 + 更新进度 + 设下次跟进日期（默认今日 + 3 天）
+function addLeadFollowup(id, data) {
+    const list = state.leads || [];
+    const idx = list.findIndex(function (x) { return x.id === id; });
+    if (idx < 0) return null;
+    const lead = list[idx];
+    const prev = _clone(lead);
+    const content = String((data && data.content) || '').trim();
+    const at = (data && data.at) || new Date().toISOString();
+    if (content) {
+        lead.followLogs = (lead.followLogs || []).concat([{ content: content, at: at, stage: lead.stage }]);
+    }
+    if (data && data.stage) lead.stage = data.stage;
+    // 下次跟进：未指定则默认今日 + 3 天
+    lead.nextFollowAt = String((data && data.nextFollowAt) || '') || _leadDateAfterDays(LEAD_DEFAULT_FOLLOW_DAYS);
+    lead.lastFollowAt = at;
+    lead.updatedAt = new Date().toISOString();
+    // 先 recordChange（bump _rev，且 lead 仍在 list 内）再规范化，否则 _rev 会被 _normalizeLeads 的拷贝丢掉
+    recordChange('update', 'lead', lead, lead.name, prev);
+    state.leads = _normalizeLeads(list);
+    logOperation('记录跟进：线索「' + lead.name + '」', 'info');
+    saveData();
+    return lead;
+}
+// 删除线索：写墓碑（跨端传播删除，铁律2/10）
+function deleteLead(id) {
+    const list = state.leads || [];
+    const idx = list.findIndex(function (x) { return x.id === id; });
+    if (idx < 0) return false;
+    const lead = list[idx];
+    state.leads = list.filter(function (x) { return x.id !== id; });
+    if (!state._tombstones) state._tombstones = { customers: {}, followups: {}, todos: {}, history: {}, dailyPlans: {}, focusItems: {}, intel: {}, leads: {} };
+    if (!state._tombstones.leads) state._tombstones.leads = {};
+    state._tombstones.leads[id] = new Date().toISOString();
+    recordChange('delete', 'lead', id, lead.name, null);
+    logOperation('删除转介绍线索「' + lead.name + '」', 'info');
+    saveData();
+    return true;
+}
+// 保存自定义状态列表（可增删改）
+function saveLeadStages(list) {
+    const out = [];
+    (Array.isArray(list) ? list : []).forEach(function (s) {
+        const key = (typeof s === 'string') ? s : (s && s.key);
+        const name = (typeof s === 'string') ? s : (s && s.name);
+        if (!key || !name) return;
+        const k = String(key).trim(), n = String(name).trim();
+        if (!k || !n) return;
+        if (out.some(function (x) { return x.key === k; })) return;
+        out.push({ key: k, name: n });
+    });
+    state._meta = state._meta || {};
+    state._meta.leadStages = out;
+    state._meta.leadStagesAt = Date.now();
+    logOperation('修改线索自定义状态（' + out.length + ' 项）', 'info');
+    saveData();
+    return out;
+}
+
+// ==================== 转介绍线索：页面渲染 + 弹窗 ====================
+let leadFilter = 'all';          // all / mine / partner / overdue / converted
+let editingLeadId = null;        // 记录线索弹窗编辑态
+let editingLeadFollowId = null;  // 记录跟进弹窗编辑态
+
+// 弹窗挂载：动态创建 → 幂等重挂到 body 直接子元素（铁律#30：
+// 弹窗必须验证真实 DOM 祖先链；父级 opacity:0 会透明化整棵子树，故直接挂 body）
+function _mountLeadModal(html, overlayId) {
+    const old = document.getElementById(overlayId);
+    if (old && old.parentElement) old.parentElement.removeChild(old);
+    const wrap = document.createElement('div');
+    wrap.innerHTML = html;
+    const el = wrap.firstElementChild;
+    if (!el) return null;
+    document.body.appendChild(el);
+    return el;
+}
+
+// 线索卡片 HTML
+function _leadCardHtml(x) {
+    const overdue = isLeadOverdue(x);
+    const od = leadOverdueDays(x);
+    const stageName = getLeadStageName(x.stage);
+    const isEnd = isLeadStageEnd(x.stage);
+    // 进度徽章配色：起止固定两档用中性色，终态用成功/危险色，自定义档用主色
+    let stageBg = 'var(--primary-bg, #EFF6FF)', stageFg = 'var(--primary, #1F6FEB)';
+    if (x.stage === LEAD_STAGE_CONVERTED) { stageBg = '#ECFDF5'; stageFg = '#10B981'; }
+    else if (x.stage === LEAD_STAGE_DISCARDED) { stageBg = '#FEF2F2'; stageFg = '#EF4444'; }
+    else if (x.stage === LEAD_STAGE_FIRST) { stageBg = '#F9FAFB'; stageFg = '#6B7280'; }
+    else if (x.stage === LEAD_STAGE_CONTACTED) { stageBg = '#EFF6FF'; stageFg = '#1F6FEB'; }
+    const ownerLabel = x.owner === LEAD_OWNER_PARTNER ? '等伙伴建联' : '我建联';
+    const ownerBg = x.owner === LEAD_OWNER_PARTNER ? '#FEF3C7' : '#DBEAFE';
+    const ownerFg = x.owner === LEAD_OWNER_PARTNER ? '#92400E' : '#1D4ED8';
+    // 催办标签
+    let badge = '';
+    if (overdue) {
+        badge = '<span class="lead-badge lead-badge-overdue">超期 ' + od + ' 天</span>';
+    } else if (x.nextFollowAt) {
+        badge = '<span class="lead-badge">下次 ' + escapeHtml(x.nextFollowAt) + '</span>';
+    } else if (x.lastFollowAt) {
+        badge = '<span class="lead-badge">上次跟进 ' + escapeHtml(String(x.lastFollowAt).slice(0, 10)) + '</span>';
+    }
+    const referrer = x.referrer ? '<span class="lead-chip lead-chip-referrer">推荐人：' + escapeHtml(x.referrer) + '</span>' : '';
+    const logs = (x.followLogs || []).length;
+    return '<div class="lead-card' + (overdue ? ' lead-card-overdue' : '') + '" data-lead-id="' + escapeAttr(x.id) + '">' +
+        '<div class="lead-card-main">' +
+            '<div class="lead-avatar" style="background:' + ownerBg + ';color:' + ownerFg + ';">' + escapeHtml((x.name || '?').slice(0, 1)) + '</div>' +
+            '<div class="lead-card-body">' +
+                '<div class="lead-card-head">' +
+                    '<span class="lead-name">' + escapeHtml(x.name) + '</span>' + badge +
+                '</div>' +
+                '<div class="lead-phone">' + escapeHtml(x.phone || '未填电话') + '</div>' +
+                '<div class="lead-tags">' + referrer +
+                    '<span class="lead-chip" style="background:' + ownerBg + ';color:' + ownerFg + ';">' + ownerLabel + '</span>' +
+                    '<span class="lead-chip" style="background:' + stageBg + ';color:' + stageFg + ';">' + escapeHtml(stageName) + '</span>' +
+                    (logs ? '<span class="lead-chip">跟进 ' + logs + ' 次</span>' : '') +
+                '</div>' +
+                (x.note ? '<div class="lead-note-inline">' + escapeHtml(x.note) + '</div>' : '') +
+            '</div>' +
+        '</div>' +
+        '<div class="lead-card-actions">' +
+            '<button type="button" class="btn btn-sm btn-primary" data-lead-action="follow" data-lead-id="' + escapeAttr(x.id) + '">记跟进</button>' +
+            '<button type="button" class="btn btn-sm btn-secondary" data-lead-action="edit" data-lead-id="' + escapeAttr(x.id) + '">编辑</button>' +
+        '</div>' +
+    '</div>';
+}
+
+// 更新线索角标（超期未跟进条数；0 条则隐藏角标）
+function updateLeadBadges() {
+    let n = 0;
+    try { n = getLeadStats().overdue; } catch (e) { n = 0; }
+    ['leadNavBadgeSide', 'leadNavBadgeBottom'].forEach(function (id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = n > 99 ? '99+' : String(n);
+        el.classList.toggle('show', n > 0);
+    });
+}
+// 跳到线索页并套用筛选
+function openLeadsWithFilter(filter) {
+    leadFilter = filter || 'all';
+    try { navigateTo('leads'); } catch (e) { renderLeads(); }
+}
+// 待办页顶部「转介绍线索」提示条（顺带把催办入口摆到日常页面）
+function renderLeadTodoHint() {
+    const el = document.getElementById('leadTodoHint');
+    if (!el) return;
+    let st = { mine: 0, partner: 0, overdue: 0 };
+    try { st = getLeadStats(); } catch (e) { /* 忽略 */ }
+    const total = (st.mine || 0) + (st.partner || 0);
+    if (!total && !st.overdue) {
+        el.classList.remove('show');
+        el.textContent = '';
+        return;
+    }
+    el.innerHTML =
+        '<span>转介绍线索</span>' +
+        '<span class="lead-todo-num">待我建联 ' + (st.mine || 0) + '</span>' +
+        '<span class="lead-todo-num">等伙伴 ' + (st.partner || 0) + '</span>' +
+        (st.overdue ? '<span class="lead-todo-num danger">超期未跟进 ' + st.overdue + ' 条</span>' : '') +
+        '<span class="lead-todo-go">去跟进 ›</span>';
+    el.classList.add('show');
+    if (!el._leadBound) {
+        el._leadBound = true;
+        el.addEventListener('click', function () {
+            let s = { overdue: 0, mine: 0 };
+            try { s = getLeadStats(); } catch (e) { /* 忽略 */ }
+            openLeadsWithFilter(s.overdue ? 'overdue' : 'mine');
+        });
+    }
+}
+
+// 渲染线索池页面
+function renderLeads() {
+    const listEl = document.getElementById('leadList');
+    if (!listEl) return;
+    // 事件绑定（幂等，内部有 _leadBound 标记）
+    try { bindLeadEvents(); } catch (e) { console.error('[leads] 事件绑定失败', e); }
+    const stats = getLeadStats();
+    // 统计卡
+    const statsEl = document.getElementById('leadStats');
+    if (statsEl) {
+        statsEl.innerHTML =
+            '<div class="lead-stat"><span class="lead-stat-label">待我建联</span><span class="lead-stat-value">' + stats.mine + '</span></div>' +
+            '<div class="lead-stat"><span class="lead-stat-label">等伙伴建联</span><span class="lead-stat-value">' + stats.partner + '</span></div>' +
+            '<div class="lead-stat"><span class="lead-stat-label">超期未跟进</span><span class="lead-stat-value' + (stats.overdue ? ' lead-stat-danger' : '') + '">' + stats.overdue + '</span></div>' +
+            '<div class="lead-stat"><span class="lead-stat-label">已转正</span><span class="lead-stat-value lead-stat-success">' + stats.converted + '</span></div>';
+    }
+    // 筛选按钮高亮
+    document.querySelectorAll('[data-lead-filter]').forEach(function (el) {
+        const on = el.getAttribute('data-lead-filter') === leadFilter;
+        el.className = 'btn btn-sm ' + (on ? 'btn-primary' : 'btn-secondary');
+    });
+    // 过滤
+    let list = getLeads();
+    if (leadFilter === 'mine') list = list.filter(function (x) { return x.owner === LEAD_OWNER_MINE; });
+    else if (leadFilter === 'partner') list = list.filter(function (x) { return x.owner === LEAD_OWNER_PARTNER; });
+    else if (leadFilter === 'overdue') list = list.filter(function (x) { return isLeadOverdue(x); });
+    else if (leadFilter === 'converted') list = list.filter(function (x) { return x.stage === LEAD_STAGE_CONVERTED; });
+    // 说明行
+    const noteEl = document.getElementById('leadNote');
+    if (noteEl) {
+        noteEl.textContent = '共 ' + list.length + ' 条线索 · 转正后请手动到「客户总表」新建客户，本页不会自动写入客户';
+    }
+    // 列表
+    if (!list.length) {
+        listEl.innerHTML = '<div class="empty-state"><div class="title">暂无线索</div>' +
+            '<div class="desc">点右上角「+ 记线索」录入推荐来的客户（姓名 + 电话即可）</div></div>';
+        return;
+    }
+    listEl.innerHTML = list.map(_leadCardHtml).join('');
+    // 导航角标同步（超期条数）
+    try { updateLeadBadges(); } catch (e) { /* 忽略 */ }
+}
+
+// 绑定线索池页面事件（事件委托，避免重绘后监听器丢失）
+function bindLeadEvents() {
+    const listEl = document.getElementById('leadList');
+    if (listEl && !listEl._leadBound) {
+        listEl._leadBound = true;
+        listEl.addEventListener('click', function (e) {
+            const btn = e.target.closest('[data-lead-action]');
+            if (!btn) return;
+            const id = btn.getAttribute('data-lead-id');
+            const act = btn.getAttribute('data-lead-action');
+            if (act === 'follow') openLeadFollowModal(id);
+            else if (act === 'edit') openLeadModal(id);
+        });
+    }
+    // 筛选
+    document.querySelectorAll('[data-lead-filter]').forEach(function (el) {
+        if (el._leadBound) return;
+        el._leadBound = true;
+        el.addEventListener('click', function () {
+            leadFilter = el.getAttribute('data-lead-filter');
+            renderLeads();
+        });
+    });
+    // 顶部按钮
+    const addBtn = document.getElementById('leadAddBtn');
+    if (addBtn && !addBtn._leadBound) {
+        addBtn._leadBound = true;
+        addBtn.addEventListener('click', function () { openLeadModal(null); });
+    }
+    const stgBtn = document.getElementById('leadStagesBtn');
+    if (stgBtn && !stgBtn._leadBound) {
+        stgBtn._leadBound = true;
+        stgBtn.addEventListener('click', function () { openLeadStagesModal(); });
+    }
+}
+
+// -------- 记线索 / 编辑线索弹窗 --------
+function openLeadModal(id) {
+    editingLeadId = id || null;
+    const lead = id ? getLeads().filter(function (x) { return x.id === id; })[0] : null;
+    const stages = getLeadStages().filter(function (s) { return s.kind !== 'end'; });
+    const curStage = lead ? lead.stage : LEAD_STAGE_FIRST;
+    const html =
+        '<div class="modal-overlay show" id="leadModalOverlay">' +
+        '<div class="modal lead-modal">' +
+            '<div class="modal-header"><h3>' + (lead ? '编辑线索' : '记线索') + '</h3>' +
+            '<button type="button" class="modal-close" onclick="window._crm.closeLeadModal()">&times;</button></div>' +
+            '<div class="modal-body">' +
+                '<div class="form-group"><label>姓名 <span class="req">*</span></label>' +
+                '<input type="text" id="leadNameInput" class="form-input" value="' + escapeAttr(lead ? lead.name : '') + '" placeholder="如：张伟"></div>' +
+                '<div class="form-group"><label>电话 <span class="req">*</span></label>' +
+                '<input type="tel" id="leadPhoneInput" class="form-input" value="' + escapeAttr(lead ? lead.phone : '') + '" placeholder="如：138xxxx6621"></div>' +
+                '<div class="form-group"><label>推荐人</label>' +
+                '<input type="text" id="leadReferrerInput" class="form-input" value="' + escapeAttr(lead ? lead.referrer : '') + '" placeholder="如：李总"></div>' +
+                '<div class="form-group"><label>谁来建联</label>' +
+                '<div class="lead-owner-pick">' +
+                    '<button type="button" class="btn btn-sm ' + (!lead || lead.owner === LEAD_OWNER_MINE ? 'btn-primary' : 'btn-secondary') + '" data-lead-owner="mine">我建联</button>' +
+                    '<button type="button" class="btn btn-sm ' + (lead && lead.owner === LEAD_OWNER_PARTNER ? 'btn-primary' : 'btn-secondary') + '" data-lead-owner="partner">等伙伴建联</button>' +
+                '</div></div>' +
+                '<div class="form-group"><label>建联进度</label>' +
+                '<select id="leadStageSelect" class="form-input">' +
+                    stages.map(function (s) { return '<option value="' + escapeAttr(s.key) + '"' + (s.key === curStage ? ' selected' : '') + '>' + escapeHtml(s.name) + '</option>'; }).join('') +
+                '</select></div>' +
+                '<div class="form-group"><label>下次跟进</label>' +
+                '<input type="date" id="leadNextInput" class="form-input" value="' + escapeAttr(lead ? lead.nextFollowAt : _leadDateAfterDays(LEAD_DEFAULT_FOLLOW_DAYS)) + '">' +
+                '<div class="form-hint">默认今日 + ' + LEAD_DEFAULT_FOLLOW_DAYS + ' 天</div></div>' +
+                '<div class="form-group"><label>备注（可选）</label>' +
+                '<textarea id="leadNoteInput" class="form-input" rows="2" placeholder="如：做财税软件的">' + escapeHtml(lead ? lead.note : '') + '</textarea></div>' +
+            '</div>' +
+            '<div class="modal-footer">' +
+                '<button type="button" class="btn btn-secondary" onclick="window._crm.closeLeadModal()">取消</button>' +
+                '<button type="button" class="btn btn-primary" id="leadSaveBtn">保存</button>' +
+            '</div>' +
+        '</div></div>';
+    _mountLeadModal(html, 'leadModalOverlay');
+    // 建联归属切换
+    document.querySelectorAll('[data-lead-owner]').forEach(function (b) {
+        b.addEventListener('click', function () {
+            document.querySelectorAll('[data-lead-owner]').forEach(function (x) {
+                x.className = 'btn btn-sm ' + (x === b ? 'btn-primary' : 'btn-secondary');
+            });
+            b.setAttribute('data-picked', '1');
+        });
+    });
+    const saveBtn = document.getElementById('leadSaveBtn');
+    if (saveBtn) {
+        saveBtn.addEventListener('click', function () {
+            const name = document.getElementById('leadNameInput').value.trim();
+            const phone = document.getElementById('leadPhoneInput').value.trim();
+            if (!name) { showToast('请输入姓名'); return; }
+            if (!phone) { showToast('请输入电话'); return; }
+            const ownerBtn = document.querySelector('[data-lead-owner][data-picked="1"]');
+            const owner = ownerBtn ? ownerBtn.getAttribute('data-lead-owner') : (lead ? lead.owner : LEAD_OWNER_MINE);
+            const payload = {
+                name: name, phone: phone,
+                referrer: document.getElementById('leadReferrerInput').value.trim(),
+                owner: owner,
+                stage: document.getElementById('leadStageSelect').value,
+                nextFollowAt: document.getElementById('leadNextInput').value,
+                note: document.getElementById('leadNoteInput').value.trim()
+            };
+            if (editingLeadId) updateLead(editingLeadId, payload);
+            else addLead(payload);
+            closeLeadModal();
+            renderLeads();
+            showToast(editingLeadId ? '线索已更新' : '线索已添加');
+        });
+    }
+}
+function closeLeadModal() {
+    const el = document.getElementById('leadModalOverlay');
+    if (el && el.parentElement) el.parentElement.removeChild(el);
+    editingLeadId = null;
+}
+
+// -------- 记跟进弹窗 --------
+function openLeadFollowModal(id) {
+    editingLeadFollowId = id || null;
+    const lead = getLeads().filter(function (x) { return x.id === id; })[0];
+    if (!lead) return;
+    const stages = getLeadStages();
+    const html =
+        '<div class="modal-overlay show" id="leadFollowOverlay">' +
+        '<div class="modal lead-modal">' +
+            '<div class="modal-header"><h3>记跟进 · ' + escapeHtml(lead.name) + '</h3>' +
+            '<button type="button" class="modal-close" onclick="window._crm.closeLeadFollowModal()">&times;</button></div>' +
+            '<div class="modal-body">' +
+                '<div class="form-group"><label>跟进内容</label>' +
+                '<textarea id="leadFollowContent" class="form-input" rows="3" placeholder="如：电话首次联系，加了微信，约下周聊"></textarea></div>' +
+                '<div class="form-group"><label>更新进度</label>' +
+                '<div class="lead-stage-pick" id="leadStagePick">' +
+                    stages.map(function (s) {
+                        const kindCls = s.kind === 'end' ? ' lead-stage-end' : (s.kind === 'start' ? ' lead-stage-start' : '');
+                        return '<button type="button" class="lead-stage-btn' + kindCls + (s.key === lead.stage ? ' active' : '') + '" data-lead-stage="' + escapeAttr(s.key) + '">' + escapeHtml(s.name) + '</button>';
+                    }).join('') +
+                '</div></div>' +
+                '<div class="form-group"><label>下次跟进日期</label>' +
+                '<input type="date" id="leadFollowNext" class="form-input" value="' + escapeAttr(_leadDateAfterDays(LEAD_DEFAULT_FOLLOW_DAYS)) + '">' +
+                '<div class="form-hint">默认今日 + ' + LEAD_DEFAULT_FOLLOW_DAYS + ' 天</div></div>' +
+                ((lead.followLogs || []).length ? '<div class="form-group"><label>历史跟进</label><div class="lead-history">' +
+                    lead.followLogs.slice().reverse().map(function (l) {
+                        return '<div class="lead-history-item"><span class="lead-history-time">' + escapeHtml(String(l.at || '').slice(0, 16).replace('T', ' ')) + '</span>' + escapeHtml(l.content) + '</div>';
+                    }).join('') + '</div></div>' : '') +
+            '</div>' +
+            '<div class="modal-footer">' +
+                '<button type="button" class="btn btn-secondary" onclick="window._crm.closeLeadFollowModal()">取消</button>' +
+                '<button type="button" class="btn btn-primary" id="leadFollowSaveBtn">保存跟进</button>' +
+            '</div>' +
+        '</div></div>';
+    _mountLeadModal(html, 'leadFollowOverlay');
+    // 进度选择
+    let pickedStage = lead.stage;
+    document.querySelectorAll('[data-lead-stage]').forEach(function (b) {
+        b.addEventListener('click', function () {
+            document.querySelectorAll('[data-lead-stage]').forEach(function (x) { x.classList.remove('active'); });
+            b.classList.add('active');
+            pickedStage = b.getAttribute('data-lead-stage');
+        });
+    });
+    const saveBtn = document.getElementById('leadFollowSaveBtn');
+    if (saveBtn) {
+        saveBtn.addEventListener('click', function () {
+            addLeadFollowup(editingLeadFollowId, {
+                content: document.getElementById('leadFollowContent').value.trim(),
+                stage: pickedStage,
+                nextFollowAt: document.getElementById('leadFollowNext').value
+            });
+            closeLeadFollowModal();
+            renderLeads();
+            showToast('跟进已记录');
+        });
+    }
+}
+function closeLeadFollowModal() {
+    const el = document.getElementById('leadFollowOverlay');
+    if (el && el.parentElement) el.parentElement.removeChild(el);
+    editingLeadFollowId = null;
+}
+
+// -------- 自定义状态管理弹窗 --------
+function openLeadStagesModal() {
+    const custom = getCustomLeadStages();
+    const html =
+        '<div class="modal-overlay show" id="leadStagesOverlay">' +
+        '<div class="modal lead-modal">' +
+            '<div class="modal-header"><h3>自定义建联进度</h3>' +
+            '<button type="button" class="modal-close" onclick="window._crm.closeLeadStagesModal()">&times;</button></div>' +
+            '<div class="modal-body">' +
+                '<div class="form-hint" style="margin-bottom:12px;">「待首次联系 → 已联系」与「转正 / 作废」为固定档位；下面的中间档可自由增删改，顺序即流程顺序。</div>' +
+                '<div id="leadStagesList" class="lead-stages-list">' +
+                    '<div class="lead-stage-fixed">待首次联系 <span>固定</span></div>' +
+                    '<div class="lead-stage-fixed">已联系 <span>固定</span></div>' +
+                    custom.map(function (s) {
+                        return '<div class="lead-stage-row" data-stage-key="' + escapeAttr(s.key) + '">' +
+                            '<input type="text" class="form-input" value="' + escapeAttr(s.name) + '" data-stage-name="' + escapeAttr(s.key) + '">' +
+                            '<button type="button" class="btn btn-sm btn-secondary" data-stage-del="' + escapeAttr(s.key) + '">删除</button>' +
+                        '</div>';
+                    }).join('') +
+                    '<div class="lead-stage-fixed">转正 / 作废 <span>终态固定</span></div>' +
+                '</div>' +
+                '<div class="lead-stage-add"><input type="text" id="leadStageNewInput" class="form-input" placeholder="新状态名称，如：已加微信"><button type="button" class="btn btn-sm btn-secondary" id="leadStageAddBtn">新增</button></div>' +
+            '</div>' +
+            '<div class="modal-footer">' +
+                '<button type="button" class="btn btn-secondary" onclick="window._crm.closeLeadStagesModal()">取消</button>' +
+                '<button type="button" class="btn btn-primary" id="leadStagesSaveBtn">保存</button>' +
+            '</div>' +
+        '</div></div>';
+    _mountLeadModal(html, 'leadStagesOverlay');
+    const listEl = document.getElementById('leadStagesList');
+    // 删除
+    listEl.addEventListener('click', function (e) {
+        const del = e.target.closest('[data-stage-del]');
+        if (!del) return;
+        const key = del.getAttribute('data-stage-del');
+        const row = listEl.querySelector('[data-stage-key="' + key + '"]');
+        if (row) row.parentElement.removeChild(row);
+    });
+    // 新增
+    const addBtn = document.getElementById('leadStageAddBtn');
+    if (addBtn) {
+        addBtn.addEventListener('click', function () {
+            const input = document.getElementById('leadStageNewInput');
+            const name = input.value.trim();
+            if (!name) { showToast('请输入状态名称'); return; }
+            const key = 'custom_' + Date.now().toString(36);
+            const row = document.createElement('div');
+            row.className = 'lead-stage-row';
+            row.setAttribute('data-stage-key', key);
+            row.innerHTML = '<input type="text" class="form-input" value="' + escapeAttr(name) + '" data-stage-name="' + escapeAttr(key) + '">' +
+                '<button type="button" class="btn btn-sm btn-secondary" data-stage-del="' + escapeAttr(key) + '">删除</button>';
+            const fixed = listEl.querySelector('.lead-stage-fixed:last-of-type');
+            if (fixed && fixed.parentElement) fixed.parentElement.insertBefore(row, fixed);
+            else listEl.appendChild(row);
+            input.value = '';
+        });
+    }
+    // 保存
+    const saveBtn = document.getElementById('leadStagesSaveBtn');
+    if (saveBtn) {
+        saveBtn.addEventListener('click', function () {
+            const out = [];
+            listEl.querySelectorAll('[data-stage-name]').forEach(function (inp) {
+                const key = inp.getAttribute('data-stage-name');
+                const name = inp.value.trim();
+                if (!key || !name) return;
+                out.push({ key: key, name: name });
+            });
+            saveLeadStages(out);
+            closeLeadStagesModal();
+            renderLeads();
+            showToast('自定义状态已保存');
+        });
+    }
+}
+function closeLeadStagesModal() {
+    const el = document.getElementById('leadStagesOverlay');
+    if (el && el.parentElement) el.parentElement.removeChild(el);
+}
 function getIntelItems(batchId) {
     const all = _normalizeIntel(state.intel || []);
     if (!batchId || batchId === 'all') return all;
@@ -17731,6 +18589,10 @@ function getSyncPayload() {
             // 待办标签库（预建但暂时未使用的标签）：At 时间戳 LWW 随设置跨设备同步
             todoTagLibrary: getTodoTagLibrary(),
             todoTagLibraryAt: (state._meta && state._meta.todoTagLibraryAt) || 0,
+            // 转介绍线索自定义状态（数组 At-LWW）：必须进 payload，否则「自定义状态」只在本机生效、
+            // 另一端永远看不到（applyRemoteData 读 remoteData._meta.leadStages，读不到即回落固定两档）。
+            leadStages: getCustomLeadStages(),
+            leadStagesAt: (state._meta && state._meta.leadStagesAt) || 0,
             // 企业情报 V2：intelSchema 是「双端都已升级」的闸门标记。旧版 App 的 payload 是字段白名单，
             // push 整包时会把 intel 抹掉；写回脚本检测此标记缺失即拒写（防止旧端静默清空情报）。
             intelSchema: 1,
@@ -17764,6 +18626,8 @@ function getSyncPayload() {
         history: state.history,
         // 情报走主同步体：输出前确定性排序 + 保留策略，保证两端 payload 逐字节一致（铁律#17）
         intel: _normalizeIntel(state.intel || []),
+        // 转介绍线索：输出前确定性排序（铁律#17：数组字段必须确定性排序，否则两端 payload 字节不一致 → ETag 抖动 → 无限乒乓）
+        leads: _normalizeLeads(state.leads || []),
         statuses: state.statuses,
         reportCustomers: state.reportCustomers,
         reportDeleted: state.reportDeleted || {},
@@ -17890,8 +18754,8 @@ function parseRemoteGist(gist) {
 
 function applyRemoteData(remoteData) {
     // 合并墓碑：本地墓碑优先
-    const localTombstones = state._tombstones || { customers: {}, followups: {}, todos: {}, history: {}, dailyPlans: {}, focusItems: {}, intel: {} };
-    const remoteTombstones = remoteData._tombstones || { customers: {}, followups: {}, todos: {}, history: {}, dailyPlans: {}, focusItems: {}, intel: {} };
+    const localTombstones = state._tombstones || { customers: {}, followups: {}, todos: {}, history: {}, dailyPlans: {}, focusItems: {}, intel: {}, leads: {} };
+    const remoteTombstones = remoteData._tombstones || { customers: {}, followups: {}, todos: {}, history: {}, dailyPlans: {}, focusItems: {}, intel: {}, leads: {} };
     const mergedTombstones = {
         customers: { ...remoteTombstones.customers, ...localTombstones.customers },
         followups: { ...remoteTombstones.followups, ...localTombstones.followups },
@@ -17899,7 +18763,8 @@ function applyRemoteData(remoteData) {
         history: { ...remoteTombstones.history, ...localTombstones.history },
         dailyPlans: { ...remoteTombstones.dailyPlans, ...localTombstones.dailyPlans },
         focusItems: { ...remoteTombstones.focusItems, ...localTombstones.focusItems },
-        intel: { ...remoteTombstones.intel, ...localTombstones.intel }
+        intel: { ...remoteTombstones.intel, ...localTombstones.intel },
+        leads: { ...remoteTombstones.leads, ...localTombstones.leads }
     };
 
     // 旧端兼容：派生 dailyPlans/focusItems（并规范 workPlan 只含 focus），再过滤墓碑
@@ -17911,6 +18776,7 @@ function applyRemoteData(remoteData) {
     const remoteTodos = (remoteData.todos || []).filter(t => !mergedTombstones.todos[t.id]);
     const remoteHistory = (remoteData.history || []).filter(h => !mergedTombstones.history[h.id]);
     const remoteIntel = (remoteData.intel || []).filter(x => !mergedTombstones.intel[x.id]);
+    const remoteLeads = (remoteData.leads || []).filter(x => !mergedTombstones.leads[x.id]);
     const remoteWorkPlan = remoteData.workPlan || { thisWeek: { focus: '' }, nextWeek: { focus: '' } };
     const remoteDailyPlans = (remoteData.dailyPlans || []).filter(x => !mergedTombstones.dailyPlans[x.id]);
     const remoteFocusItems = (remoteData.focusItems || []).filter(x => !mergedTombstones.focusItems[x.id]);
@@ -17922,19 +18788,21 @@ function applyRemoteData(remoteData) {
         followup: _indexBy(state.followups, 'id'),
         todo: _indexBy(state.todos, 'id'),
         history: _indexBy(state.history, 'id'),
-        intel: _indexBy(state.intel || [], 'id')
+        intel: _indexBy(state.intel || [], 'id'),
+        lead: _indexBy(state.leads || [], 'id')
     };
     const remoteById = {
         customer: _indexBy(remoteCustomers, 'id'),
         followup: _indexBy(remoteFollowups, 'id'),
         todo: _indexBy(remoteTodos, 'id'),
         history: _indexBy(remoteHistory, 'id'),
-        intel: _indexBy(remoteIntel, 'id')
+        intel: _indexBy(remoteIntel, 'id'),
+        lead: _indexBy(remoteLeads, 'id')
     };
 
     const changes = [];
-    const _tsKeyMap = { customer: 'customers', followup: 'followups', todo: 'todos', history: 'history', intel: 'intel' };
-    ['customer', 'followup', 'todo', 'history', 'intel'].forEach(entity => {
+    const _tsKeyMap = { customer: 'customers', followup: 'followups', todo: 'todos', history: 'history', intel: 'intel', lead: 'leads' };
+    ['customer', 'followup', 'todo', 'history', 'intel', 'lead'].forEach(entity => {
         const tsKey = _tsKeyMap[entity];
         const localMap = localById[entity];
         const remoteMap = remoteById[entity];
@@ -18128,6 +18996,7 @@ function applyRemoteData(remoteData) {
     const tsMapDP = mergedTombstones.dailyPlans || {};
     const tsMapFI = mergedTombstones.focusItems || {};
     const tsMapI = mergedTombstones.intel || {};
+    const tsMapL = mergedTombstones.leads || {};
 
     state.customers = unionMerge(state.customers, remoteCustomers, 'customer', tsMapC);
     state.followups = unionMerge(state.followups, remoteFollowups, 'followup', tsMapF);
@@ -18136,6 +19005,8 @@ function applyRemoteData(remoteData) {
     state.todos.forEach(t => { if (t) t.tags = _normalizeTags(t.tags); });
     state.history = unionMerge(state.history, remoteHistory, 'history', tsMapH);
     state.intel = _pruneIntel(_normalizeIntel(unionMerge(state.intel || [], remoteIntel, 'intel', tsMapI)));
+    // 转介绍线索：独立列表实体逐条并集合并（墓碑驱动删除；无 pending 时按 _rev → updatedAt 决胜）
+    state.leads = _normalizeLeads(unionMerge(state.leads || [], remoteLeads, 'lead', tsMapL));
     // 快照合并前的镜像（用于判断是否存在「未落盘的内存修改」）
     const _dpBefore = state.dailyPlans || [];
     const _fiBefore = state.focusItems || [];
@@ -18295,6 +19166,8 @@ function applyRemoteData(remoteData) {
     const _localFuTagsAtSnap = (state._meta && state._meta.followupTagsAt) || 0;
     const _localTodoTagLibSnap = getTodoTagLibrary();
     const _localTodoTagLibAtSnap = (state._meta && state._meta.todoTagLibraryAt) || 0;
+    const _localLeadStagesSnap = (state._meta && Array.isArray(state._meta.leadStages)) ? state._meta.leadStages.slice() : [];
+    const _localLeadStagesAtSnap = (state._meta && state._meta.leadStagesAt) || 0;
     const _localDraftsSnap = Array.isArray(state._meta && state._meta.followupDrafts) ? state._meta.followupDrafts.slice() : [];
     const _localDraftsAtSnap = (state._meta && state._meta.followupDraftsAt) || 0;
     const _localColSnap = !!(state._meta && state._meta.followupCollapse);
@@ -18454,6 +19327,19 @@ function applyRemoteData(remoteData) {
         state._meta.todoTagLibraryAt = _remoteTodoTagLibAt;
         _todoTagLibChanged = true;
     }
+    // 转介绍线索自定义状态：数组 At-LWW（与 followupTags / todoTagLibrary 同口径；快照取在 Object.assign 之前）
+    const _remoteLeadStages = Array.isArray(remoteData._meta && remoteData._meta.leadStages) ? remoteData._meta.leadStages.slice() : [];
+    const _remoteLeadStagesAt = (remoteData._meta && remoteData._meta.leadStagesAt) || 0;
+    if (_remoteLeadStagesAt > _localLeadStagesAtSnap) {
+        state._meta.leadStages = _remoteLeadStages;
+        state._meta.leadStagesAt = _remoteLeadStagesAt;
+    } else if (_localLeadStagesAtSnap > 0) {
+        state._meta.leadStages = _localLeadStagesSnap;
+        state._meta.leadStagesAt = _localLeadStagesAtSnap;
+    } else if (_remoteLeadStages.length) {
+        state._meta.leadStages = _remoteLeadStages;
+        state._meta.leadStagesAt = _remoteLeadStagesAt;
+    }
     // 标签库只影响管理面板与编辑弹窗「常用标签」（筛选栏只显示真正被使用的标签），
     // 因此这里直接重绘这两处，不往 changes 里塞伪实体记录。
     if (_todoTagLibChanged) {
@@ -18563,6 +19449,7 @@ function _displayName(entity, item) {
     if (entity === 'todo') return item.title || '(未命名待办)';
     if (entity === 'history') return item.week || '(历史)';
     if (entity === 'intel') return item.company || item.title || '(未命名情报)';
+    if (entity === 'lead') return item.name || '(未命名线索)';
     return item.id || '(无名)';
 }
 
@@ -18748,7 +19635,10 @@ const DIFF_FIELDS = {
     focus: ['text', 'completed', 'starred', 'updatedAt'],
     status: ['statuses'],
     report: ['note', 'starred'],
-    intel: ['batchId', 'batchNo', 'customerId', 'company', 'statusCode', 'city', 'sentiment', 'title', 'summary', 'source', 'sourceUrl', 'publishedAt', 'updatedAt']
+    intel: ['batchId', 'batchNo', 'customerId', 'company', 'statusCode', 'city', 'sentiment', 'title', 'summary', 'source', 'sourceUrl', 'publishedAt', 'updatedAt'],
+    // 转介绍线索：独立列表实体。owner=谁建联（mine/partner）；stage=建联进度；
+    // nextFollowAt=下次跟进日期（超期催办）；followLogs=跟进记录（数组字段，需确定性排序）。
+    lead: ['name', 'phone', 'referrer', 'owner', 'stage', 'note', 'nextFollowAt', 'lastFollowAt', 'followLogs', 'archived', 'updatedAt']
 };
 // 冲突检测专用字段集：去掉 updatedAt（元数据时间戳，每次保存都刷新，
 // 会导致「两端都重新保存同一记录、内容其实没变」被误判为内容冲突）。
@@ -18762,7 +19652,8 @@ const CONFLICT_FIELDS = {
     dailyPlan: DIFF_FIELDS.dailyPlan.filter(f => f !== 'updatedAt'),
     focus: DIFF_FIELDS.focus.filter(f => f !== 'updatedAt'),
     status: DIFF_FIELDS.status,
-    intel: DIFF_FIELDS.intel.filter(f => f !== 'updatedAt')
+    intel: DIFF_FIELDS.intel.filter(f => f !== 'updatedAt'),
+    lead: DIFF_FIELDS.lead.filter(f => f !== 'updatedAt')
 };
 
 // 截断文本，避免单条日志过长
@@ -19086,7 +19977,7 @@ function clearLocalData() {
             state.workPlan = { thisWeek: {}, nextWeek: {} };
             state.history = [];
             state._meta = { lastModified: new Date().toISOString(), lastSyncedAt: null };
-            state._tombstones = { customers: {}, followups: {}, todos: {}, history: {}, dailyPlans: {}, focusItems: {}, intel: {} };
+            state._tombstones = { customers: {}, followups: {}, todos: {}, history: {}, dailyPlans: {}, focusItems: {}, intel: {}, leads: {} };
             state._changeLog = [];
             state._operationLog = state._operationLog || []; // 保留操作日志
             // 清空同步基准，防止随后误同步把空数据覆盖云端
@@ -19247,7 +20138,8 @@ function buildConflictRecords(local, remote) {
         { name: 'customer', list: local.customers, rlist: remote.customers || [], fields: DIFF_FIELDS.customer, label: '客户' },
         { name: 'followup', list: local.followups, rlist: remote.followups || [], fields: DIFF_FIELDS.followup, label: '跟进' },
         { name: 'todo', list: local.todos, rlist: remote.todos || [], fields: DIFF_FIELDS.todo, label: '待办' },
-        { name: 'intel', list: local.intel || [], rlist: remote.intel || [], fields: DIFF_FIELDS.intel, label: '企业情报' }
+        { name: 'intel', list: local.intel || [], rlist: remote.intel || [], fields: DIFF_FIELDS.intel, label: '企业情报' },
+        { name: 'lead', list: local.leads || [], rlist: remote.leads || [], fields: DIFF_FIELDS.lead, label: '转介绍线索' }
     ];
     const records = [];
     entities.forEach(ent => {
@@ -19503,6 +20395,13 @@ function bindEvents() {
                 'plan-customer': '本周计划提及客户'
             };
             drillDownCustomers(drill, '', titles[drill] || '');
+        });
+    });
+
+    // 看板「转介绍线索」卡片下钻：跳到线索页并套用对应筛选
+    document.querySelectorAll('.stat-card[data-lead-drill]').forEach(card => {
+        card.addEventListener('click', () => {
+            openLeadsWithFilter(card.dataset.leadDrill);
         });
     });
 
@@ -20340,6 +21239,8 @@ function renderTodos() {
     checkOverdueTodos();
     updateTodoOverdueBadge();
     renderTodoStats();
+    // 待办页顶部的转介绍线索提示条（催办入口）
+    try { renderLeadTodoHint(); } catch (e) { /* 忽略 */ }
 
     // 基础集合：仅排除墓碑
     const base = state.todos.filter(t => !(state._tombstones && state._tombstones.todos && state._tombstones.todos[t.id]));
@@ -21070,7 +21971,7 @@ function deleteTodo() {
 
     showConfirm(`确定要删除待办"${todo.title}"吗？`, () => {
         // 墓碑记录
-        if (!state._tombstones) state._tombstones = { customers: {}, followups: {}, todos: {}, history: {}, dailyPlans: {}, focusItems: {}, intel: {} };
+        if (!state._tombstones) state._tombstones = { customers: {}, followups: {}, todos: {}, history: {}, dailyPlans: {}, focusItems: {}, intel: {}, leads: {} };
         if (!state._tombstones.todos) state._tombstones.todos = {};
         state._tombstones.todos[editingTodoId] = new Date().toISOString();
         recordChange('delete', 'todo', editingTodoId, todo.title);
@@ -21204,6 +22105,31 @@ function init() {
 
 // 暴露给HTML调用
 window._crm = {
+    // 转介绍线索（独立实体视图）
+    renderLeads,
+    bindLeadEvents,
+    openLeadModal,
+    closeLeadModal,
+    openLeadFollowModal,
+    closeLeadFollowModal,
+    openLeadStagesModal,
+    closeLeadStagesModal,
+    addLead,
+    updateLead,
+    addLeadFollowup,
+    deleteLead,
+    saveLeadStages,
+    getLeads,
+    getLeadStats,
+    getLeadStages,
+    getCustomLeadStages,
+    getLeadStageName,
+    isLeadStageEnd,
+    updateLeadBadges,
+    openLeadsWithFilter,
+    renderLeadTodoHint,
+    isLeadOverdue,
+    leadOverdueDays,
     exportDataCrmbak: () => exportData('crmbak'),
     navigateTo,
     setIntelCustomerFilter,
