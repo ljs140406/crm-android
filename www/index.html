@@ -1202,9 +1202,6 @@ td.col-name .customer-name-cell { display: block; }
 .lead-card-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .lead-name { font-size: 15px; font-weight: 600; color: var(--text); border: none; background: none; padding: 0; cursor: pointer; font-family: inherit; text-align: left; }
 .lead-name:hover { color: var(--primary); }
-.lead-phone { font-size: 13px; color: var(--text-secondary); margin-top: 2px; }
-.lead-phone-pos { color: var(--text-secondary); }
-.lead-phone-more { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 999px; background: var(--primary-bg); color: var(--primary); font-size: 11px; font-weight: 600; cursor: pointer; }
 .lead-last-follow { display: flex; align-items: center; gap: 6px; width: 100%; margin: 7px 0 0; padding: 6px 9px; border: 1px solid var(--border); border-radius: 8px; background: var(--gray-50); font-size: 12px; color: var(--text-secondary); cursor: pointer; text-align: left; font-family: inherit; }
 .lead-last-follow-time { color: var(--primary); font-weight: 600; flex: none; }
 .lead-last-follow-text { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1213,8 +1210,6 @@ td.col-name .customer-name-cell { display: block; }
 .lead-badge-overdue { color: #B91C1C; background: #FEE2E2; }
 .lead-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .lead-chip { font-size: 11px; color: var(--text-secondary); background: var(--gray-100, #F3F4F6); border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
-.lead-chip-referrer { background: #EFF6FF; color: #1D4ED8; }
-.lead-note-inline { font-size: 12px; color: var(--text-secondary); margin-top: 6px; line-height: 1.6; }
 .lead-card-actions { display: flex; gap: 6px; flex-wrap: wrap; flex: 0 0 auto; align-self: center; }
 .lead-owner-pick { display: flex; gap: 8px; flex-wrap: wrap; }
 .lead-stage-pick { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -14842,7 +14837,7 @@ function closeDynModal() {
 // 会把每条记录都误判成「两端都改过」→ 弹冲突横幅 → 自动同步 return 暂停 → 推不上去 → 云端永远是旧数据
 // → 每次同步继续误报（死锁）。v1.1.74 给 todo 加 tags 时漏改此处，实测误报 53 处，本版 bump 到 3 自动消解。
 // detectTrueConflicts 已有「格式不符 → 返回 [] 并在 applyRemoteData 末尾重建基准」的升级迁移机制。
-const SYNC_BASIS_FORMAT = 6;
+const SYNC_BASIS_FORMAT = 7;
 // v1.1.80：新增独立实体 intel，buildSyncBasis / detectTrueConflicts 的 basis 形状变化 → +1 强制一次性重建基准，
 // 避免旧基准残留导致「两端都改过」误报（历史事故：v1.1.74 加 tags 漏 bump → 53 处冲突横幅 + 同步自锁）。
 // v1.1.86：新增独立实体 lead（转介绍线索），同上 +1 强制重建基准。
@@ -17925,7 +17920,6 @@ function _normalizeLeads(arr) {
             id: String(x.id),
             name: String(x.name || ''),
             phone: String(x.phone || ''),
-            position: String(x.position || ''),
             referrer: String(x.referrer || ''),
             owner: x.owner === LEAD_OWNER_PARTNER ? LEAD_OWNER_PARTNER : LEAD_OWNER_MINE,
             stage: x.stage || LEAD_STAGE_FIRST,
@@ -17998,14 +17992,12 @@ function addLead(data) {
     const name = String((data && data.name) || '').trim();
     const phone = String((data && data.phone) || '').trim();
     if (!name) { showToast('请输入客户名称'); return null; }
-    if (!phone) { showToast('请输入手机号'); return null; }
     const now = new Date().toISOString();
     const lead = {
         id: _entId('lead'),
         name: name,
         // 手机号：一个框多行输入，每行一个号码；存原字符串，旧端读到也只是普通文本，不会丢数据
         phone: phone,
-        position: String((data && data.position) || '').trim(),
         referrer: String((data && data.referrer) || '').trim(),
         owner: (data && data.owner === LEAD_OWNER_PARTNER) ? LEAD_OWNER_PARTNER : LEAD_OWNER_MINE,
         stage: (data && data.stage) || LEAD_STAGE_FIRST,
@@ -18037,7 +18029,6 @@ function updateLead(id, data) {
     const lead = list[idx];
     if (data && data.name !== undefined) lead.name = String(data.name).trim();
     if (data && data.phone !== undefined) lead.phone = String(data.phone).trim();
-    if (data && data.position !== undefined) lead.position = String(data.position).trim();
     if (data && data.referrer !== undefined) lead.referrer = String(data.referrer).trim();
     if (data && data.owner !== undefined) lead.owner = (data.owner === LEAD_OWNER_PARTNER) ? LEAD_OWNER_PARTNER : LEAD_OWNER_MINE;
     if (data && data.stage !== undefined) lead.stage = data.stage || LEAD_STAGE_FIRST;
@@ -18137,10 +18128,6 @@ function _leadShortTime(at) {
     return String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') + ' ' +
         String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
 }
-// 拆分多手机号（一个框多行，每行一个；兼容旧数据里的逗号/分号）
-function _leadPhones(phone) {
-    return String(phone || '').split(/[\n,，;；]+/).map(function (s) { return s.trim(); }).filter(Boolean);
-}
 // 线索卡片 HTML：无头像、无卡片按钮；点客户名称进编辑弹窗（内含记跟进），点最后跟进看历史
 function _leadCardHtml(x) {
     const overdue = isLeadOverdue(x);
@@ -18157,12 +18144,6 @@ function _leadCardHtml(x) {
     let badge = '';
     if (overdue) badge = '<span class="lead-badge lead-badge-overdue">超期 ' + od + ' 天</span>';
     else if (x.nextFollowAt) badge = '<span class="lead-badge">下次 ' + escapeHtml(x.nextFollowAt) + '</span>';
-    const referrer = x.referrer ? '<span class="lead-chip lead-chip-referrer">推荐人：' + escapeHtml(x.referrer) + '</span>' : '';
-    // 多手机号：主号 · 职位，副号用 +N 徽章（点开进编辑弹窗看全部）
-    const nums = _leadPhones(x.phone);
-    const phoneHtml = (nums[0] ? escapeHtml(nums[0]) : '<span style="color:var(--text-tertiary,#9CA3AF)">未填手机号</span>') +
-        (nums.length > 1 ? '<span class="lead-phone-more" data-lead-action="phones" data-lead-id="' + escapeAttr(x.id) + '" title="查看全部手机号">+' + (nums.length - 1) + '</span>' : '') +
-        (x.position ? ' <span class="lead-phone-pos">· ' + escapeHtml(x.position) + '</span>' : '');
     // 最后一次跟进：放在 chip 行上方（followLogs 已按时间升序，末尾即最近一条）
     const logs = Array.isArray(x.followLogs) ? x.followLogs : [];
     const last = logs.length ? logs[logs.length - 1] : null;
@@ -18176,14 +18157,11 @@ function _leadCardHtml(x) {
             '<div class="lead-card-head">' +
                 '<button type="button" class="lead-name" data-lead-action="edit" data-lead-id="' + escapeAttr(x.id) + '">' + escapeHtml(x.name) + '</button>' + badge +
             '</div>' +
-            '<div class="lead-phone">' + phoneHtml + '</div>' +
             lastHtml +
-            '<div class="lead-tags">' + referrer +
+            '<div class="lead-tags">' +
                 '<span class="lead-chip" style="background:' + ownerBg + ';color:' + ownerFg + ';">' + ownerLabel + '</span>' +
                 '<span class="lead-chip" style="background:' + stageBg + ';color:' + stageFg + ';">' + escapeHtml(stageName) + '</span>' +
-                (logs.length ? '<span class="lead-chip">跟进 ' + logs.length + ' 次</span>' : '') +
             '</div>' +
-            (x.note ? '<div class="lead-note-inline">' + escapeHtml(x.note) + '</div>' : '') +
         '</div></div>' +
     '</div>';
 }
@@ -18287,7 +18265,7 @@ function bindLeadEvents() {
             if (!btn) return;
             const id = btn.getAttribute('data-lead-id');
             const act = btn.getAttribute('data-lead-action');
-            if (act === 'edit' || act === 'phones') openLeadModal(id);
+            if (act === 'edit') openLeadModal(id);
             else if (act === 'history') openLeadHistoryModal(id);
             else if (act === 'follow') openLeadFollowModal(id);
         });
@@ -18359,11 +18337,9 @@ function openLeadModal(id) {
             '<div class="modal-body">' +
                 '<div class="form-group"><label>客户名称 <span class="req">*</span></label>' +
                 '<input type="text" id="leadNameInput" class="form-input" value="' + escapeAttr(lead ? lead.name : '') + '" placeholder="如：张伟"></div>' +
-                '<div class="form-group"><label>手机号 <span class="req">*</span></label>' +
+                '<div class="form-group"><label>手机号</label>' +
                 '<textarea id="leadPhonesInput" class="form-input" rows="3" placeholder="一行一个手机号，可填多个">' + escapeHtml(lead ? lead.phone : '') + '</textarea>' +
                 '<div class="form-hint">一行一个手机号，可填多个</div></div>' +
-                '<div class="form-group"><label>职位</label>' +
-                '<input type="text" id="leadPositionInput" class="form-input" value="' + escapeAttr(lead ? lead.position : '') + '" placeholder="如：总经理"></div>' +
                 '<div class="form-group"><label>推荐人</label>' +
                 '<input type="text" id="leadReferrerInput" class="form-input" value="' + escapeAttr(lead ? lead.referrer : '') + '" placeholder="如：李总"></div>' +
                 '<div class="form-group"><label>谁来建联</label>' +
@@ -18427,12 +18403,10 @@ function openLeadModal(id) {
             const name = document.getElementById('leadNameInput').value.trim();
             const phone = document.getElementById('leadPhonesInput').value.trim();
             if (!name) { showToast('请输入客户名称'); return; }
-            if (!phone) { showToast('请输入手机号'); return; }
             const ownerBtn = document.querySelector('[data-lead-owner][data-picked="1"]');
             const owner = ownerBtn ? ownerBtn.getAttribute('data-lead-owner') : (lead ? lead.owner : LEAD_OWNER_MINE);
             const payload = {
                 name: name, phone: phone,
-                position: document.getElementById('leadPositionInput').value.trim(),
                 referrer: document.getElementById('leadReferrerInput').value.trim(),
                 owner: owner,
                 stage: document.getElementById('leadStageSelect').value,
@@ -20047,7 +20021,7 @@ const DIFF_FIELDS = {
     intel: ['batchId', 'batchNo', 'customerId', 'company', 'statusCode', 'city', 'sentiment', 'title', 'summary', 'source', 'sourceUrl', 'publishedAt', 'updatedAt'],
     // 转介绍线索：独立列表实体。owner=谁建联（mine/partner）；stage=建联进度；
     // nextFollowAt=下次跟进日期（超期催办）；followLogs=跟进记录（数组字段，需确定性排序）。
-    lead: ['name', 'phone', 'position', 'referrer', 'owner', 'stage', 'note', 'nextFollowAt', 'lastFollowAt', 'followLogs', 'archived', 'updatedAt']
+    lead: ['name', 'phone', 'referrer', 'owner', 'stage', 'note', 'nextFollowAt', 'lastFollowAt', 'followLogs', 'archived', 'updatedAt']
 };
 // 冲突检测专用字段集：去掉 updatedAt（元数据时间戳，每次保存都刷新，
 // 会导致「两端都重新保存同一记录、内容其实没变」被误判为内容冲突）。
