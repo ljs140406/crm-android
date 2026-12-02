@@ -305,6 +305,42 @@ textarea { resize: vertical; }
   .usage-grid .usage-card-value { font-size: 19px; }
 }
 
+/* ==================== v1.1.89 云端同步页重规划 ==================== */
+/* 顶部紧凑状态条：取代原来冗长的「同步后端」说明段 + 独立「连接状态」区块 */
+.sync-status-bar {
+  display: flex; align-items: center; gap: 8px 10px; flex-wrap: wrap;
+  padding: 12px 14px; margin-bottom: 14px;
+  border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--card-bg);
+}
+.sync-status-bar .sb-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--gray-300); flex: none; }
+.sync-status-bar.ok   .sb-dot { background: #10B981; }
+.sync-status-bar.bad  .sb-dot { background: #EF4444; }
+.sync-status-bar.warn .sb-dot { background: #F59E0B; }
+.sync-status-bar .sb-title { font-size: 13.5px; font-weight: 700; color: var(--text); }
+.sync-status-bar .sb-sub { font-size: 12px; color: var(--text-secondary); min-width: 0; }
+.sync-status-bar .sb-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+/* 「更多设置」折叠行 */
+.sync-more-toggle {
+  display: flex; align-items: center; gap: 8px; width: 100%;
+  padding: 12px 14px; margin-bottom: 12px;
+  border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--card-bg); color: var(--text);
+  font-size: 13.5px; font-weight: 700; text-align: left; cursor: pointer;
+}
+.sync-more-toggle .caret { font-size: 11px; color: var(--text-secondary); transition: transform .15s; display: inline-block; }
+.sync-more-toggle.collapsed .caret { transform: rotate(-90deg); }
+.sync-more-toggle .sm-sub { font-weight: 400; font-size: 12px; color: var(--text-secondary); }
+.sync-more-body.hidden { display: none; }
+/* Gist 隐藏：仅桌面/安卓生效（网页端保留 Gist 配置能力） */
+#syncModal.hide-gist .sync-gist-only { display: none !important; }
+#syncModal.hide-gist .usage-grid { grid-template-columns: repeat(2, 1fr); }
+@media (max-width: 768px) {
+  #syncModal.hide-gist .usage-grid { grid-template-columns: 1fr; }
+  .sync-status-bar { padding: 10px 12px; }
+  .sync-status-bar .sb-actions { margin-left: 0; }
+}
+
 /* ==================== Header ==================== */
 .app-header {
     position: fixed;
@@ -4028,6 +4064,16 @@ button.fu-att-chip:hover { border-color: var(--primary-light); }
 .followup-history-modal .modal-header .modal-close { margin-left: 0; }
 .followup-add-btn { padding: 6px 14px; font-size: 13px; white-space: nowrap; }
 @media (max-width: 640px) { .settings-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; } .settings-card { padding: 12px; } }
+/* v1.1.89：数据工具页列表行（低频功能二级页） */
+.tool-row { display:flex; align-items:center; gap:12px; padding:14px 2px; border-bottom:1px solid var(--border); cursor:pointer; }
+.tool-row:last-child { border-bottom:0; }
+.tool-ico { width:38px; height:38px; min-width:38px; border-radius:11px; display:flex; align-items:center; justify-content:center; font-size:17px; line-height:1; flex:none; }
+.tool-main { flex:1 1 auto; min-width:0; }
+.tool-name { font-size:14.5px; font-weight:600; color:var(--text); line-height:1.4; }
+.tool-desc { font-size:12px; color:var(--text-secondary); margin-top:2px; line-height:1.4; }
+.tool-arrow { flex:none; color:var(--text-secondary); font-size:17px; line-height:1; align-self:center; }
+.tool-row.danger .tool-name { color:#DC2626; }
+.tool-row:active { opacity:.7; }
 .settings-back-btn{display:inline-flex;align-items:center;gap:4px;margin-right:12px;padding:6px 12px;border:1px solid var(--border);border-radius:10px;background:var(--card-bg);color:var(--text);font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
 .settings-back-btn:hover{border-color:#4F46E5;color:#4F46E5}
 .settings-back-btn-inline{margin-left:8px}
@@ -4176,35 +4222,20 @@ button.fu-att-chip:hover { border-color: var(--primary-light); }
                     <div class="settings-group">
                         <div class="settings-group-title">数据</div>
                         <div class="settings-grid" data-page-node-id="Occd26d0fR4runRsRgMiSy">
-                            <div class="settings-card" onclick="window._crm.closeSettingsCenter();window._crm.openImportExportModal()" data-page-node-id="A6uqBiyAdCrHfYnuJOvbJw">
-                                <div class="settings-card-icon" style="background:#FCE7F3;color:#BE185D;" data-page-node-id="3lVLNowZvHRliCeyZhqw6D"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" data-page-node-id="F8Cy4gZZXWh13o2KmOJvQD"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" data-page-node-id="sHqzF4dN3d5zhIBRYF21Z"/><polyline points="7 10 12 15 17 10" data-page-node-id="QinG85VpU2JXbDyWCbtL6o"/><line x1="12" y1="15" x2="12" y2="3" data-page-node-id="K16CdJXY2LoeQB25l8MkuB"/></svg></div>
-                                <div class="settings-card-title" data-page-node-id="Cr0qkjsVLEtCgLvFKcTCQe">导入导出</div>
-                                <div class="settings-card-desc" data-page-node-id="DJAijBAXHYwAZ79Ka6su7D">全量数据 · JSON / CSV</div>
-                            </div>
-                            <div class="settings-card" id="cloudBackupCenterCard" onclick="window._crm.closeSettingsCenter();window._crm.openCloudBackupCenter()" data-page-node-id="cloudBackupCenterCard">
-                                <div class="settings-card-icon" style="background:#E0F2FE;color:#0369A1;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/><polyline points="4 14 8 14 8 18"/><polyline points="20 10 16 10 16 6"/></svg></div>
-                                <div class="settings-card-title">云端备份</div>
-                                <div class="settings-card-desc">云端快照 · 查看 / 恢复 / 删除</div>
-                            </div>
                             <div class="settings-card" onclick="window._crm.closeSettingsCenter();window._crm.openManualBackupModal()" data-page-node-id="Cr52QWN32Cj1JjqUHnLGms">
                                 <div class="settings-card-icon" style="background:#ECFDF5;color:#059669;" data-page-node-id="pKzZXwjLv8dd1FDnQY84qi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" data-page-node-id="agJFnV8kHLuw22AFQhnCEo"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" data-page-node-id="dVujYf5sHT3RqO0XpEEieV"/><polyline points="7 10 12 15 17 10" data-page-node-id="CkG94OqL7HaTUDGFCbiKoQ"/><line x1="12" y1="15" x2="12" y2="3" data-page-node-id="g6yCfT21wJmctmKJQY9WXi"/></svg></div>
                                 <div class="settings-card-title" data-page-node-id="F9BcDVWiQqNm2dlHv2fbrF">手动备份</div>
                                 <div class="settings-card-desc" data-page-node-id="w5DLV7yEU6jSqL0TBuaNRi">导出云端快照文件</div>
                             </div>
-                            <div class="settings-card" onclick="window._crm.closeSettingsCenter();window._crm.openDedupModal()" data-page-node-id="wCaJ7kcnYk0BUvOgwFlqO2">
-                                <div class="settings-card-icon" style="background:#F3E8FF;color:#7C3AED;" data-page-node-id="FLlZNpJwQLFSGq0S431u2Y"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" data-page-node-id="Yj0mD0Q0fAYbakXLIJRzlt"><circle cx="6" cy="6" r="3" data-page-node-id="CqfT2CVajhnjzgUiYeUu6w"/><circle cx="6" cy="18" r="3" data-page-node-id="ENuA0cupgFVFCYx5RINn9r"/><path d="M6 9v6" data-page-node-id="BK0jDNX7usW7UwD4Pf9BcQ"/><circle cx="18" cy="12" r="3" data-page-node-id="IGrhbsHeXSAz51KiKr7riM"/><path d="M9 6h2a3 3 0 0 1 3 3v0M9 18h2a3 3 0 0 0 3-3v0" data-page-node-id="7ovkHnI0I5GbA8IBFY01pP"/></svg></div>
-                                <div class="settings-card-title" data-page-node-id="psEHF0wgOAI68ymIIMvEnr">客户去重合并</div>
-                                <div class="settings-card-desc" data-page-node-id="BClmtgrm8MwkOB2OwzszQb">合并重复客户档案</div>
-                            </div>
-                            <div class="settings-card" onclick="window._crm.closeSettingsCenter();window._crm.openFocusCleanup()">
-                                <div class="settings-card-icon" style="background:#FEE2E2;color:#B91C1C;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg></div>
-                                <div class="settings-card-title">清理重复重点项</div>
-                                <div class="settings-card-desc">本周重点去重 · 同步生效</div>
-                            </div>
                             <div class="settings-card" onclick="window._crm.closeSettingsCenter();window._crm.openAttManage()" data-page-node-id="attManageCard">
                                 <div class="settings-card-icon" style="background:#E0F2FE;color:#0369A1;" data-page-node-id="attManageCardIco"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" data-page-node-id="attManageCardSvg"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" data-page-node-id="attManageCardPath"/></svg></div>
                                 <div class="settings-card-title" data-page-node-id="attManageCardTitle">附件管理</div>
                                 <div class="settings-card-desc" data-page-node-id="attManageCardDesc">跟进图片 / 文件 · 缓存用量与清理</div>
+                            </div>
+                            <div class="settings-card" id="dataToolsCard" onclick="window._crm.closeSettingsCenter();window._crm.openDataTools()" data-page-node-id="dataToolsCard">
+                                <div class="settings-card-icon" style="background:#EDE9FE;color:#6D28D9;" data-page-node-id="dataToolsCardIco"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" data-page-node-id="dataToolsCardSvg"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></div>
+                                <div class="settings-card-title" data-page-node-id="dataToolsCardTitle">数据工具</div>
+                                <div class="settings-card-desc" data-page-node-id="dataToolsCardDesc">导入导出 / 备份 / 去重 / 清理 / 重置</div>
                             </div>
                         </div>
                     </div>
@@ -4248,16 +4279,7 @@ button.fu-att-chip:hover { border-color: var(--primary-light); }
                             </div>
                         </div>
                     </div>
-                    <div class="settings-group settings-group-danger">
-                        <div class="settings-group-title">危险操作</div>
-                        <div class="settings-grid">
-                            <div class="settings-card settings-card-danger" onclick="window._crm.closeSettingsCenter();window._crm.resetData()" data-page-node-id="W9ZQyoU3AUOqdOQzVEATqQ">
-                                <div class="settings-card-icon" style="background:#FEE2E2;color:#DC2626;" data-page-node-id="b6lDM1PBmHHhRq3IZKSoYx"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" data-page-node-id="kFilyhGmWzYXN3VmACojEX"><path d="M3 12a9 9 0 1 0 9-9" data-page-node-id="glXGX5SR77voYjrMWBciRm"/><polyline points="3 3 3 12 12 12" data-page-node-id="hxZWe3n4qxL1QhkwLbEqdG"/></svg></div>
-                                <div class="settings-card-title" data-page-node-id="stzj1fwHGMEuM2F8joaXr1">重置演示数据</div>
-                                <div class="settings-card-desc" data-page-node-id="88MWaT5RkbxxPiWLHM3ttr">清空全部数据并载入示例，不可恢复</div>
-                            </div>
-                        </div>
-                    </div>                </div>
+                    </div>
             </div>
         </div>
 
@@ -5474,16 +5496,21 @@ button.fu-att-chip:hover { border-color: var(--primary-light); }
                 <button class="modal-close" id="syncModalClose" data-page-node-id="tfx7mfESuY9dGoLAFIColQ">&times;</button>
             </div>
             <div class="modal-body" data-page-node-id="xxrFTaLp0et4XsXhg8GQwN">
-                <!-- 同步后端 -->
-                <div class="sync-section" data-page-node-id="FrlDZoSMMxXFcRvX443rvS">
+                <!-- v1.1.89：顶部紧凑状态条（取代原「同步后端」长说明段 + 独立「连接状态」区块） -->
+                <div class="sync-status-bar" id="syncStatusBar" data-page-node-id="syncStatusBar">
+                    <span class="sb-dot" id="syncBarDot"></span>
+                    <span class="sb-title" id="syncBarTitle">未配置同步</span>
+                    <span class="sb-sub" id="syncBarSub">尚未配置云端同步</span>
+                    <span class="sb-actions">
+                        <button class="btn btn-ghost btn-sm" id="syncBarTestBtn" type="button" onclick="window._crm.testSyncBarConnection()">测试连接</button>
+                    </span>
+                </div>
+                <!-- 同步后端（Gist 镜像开关）：桌面/安卓隐藏，网页端保留 -->
+                <div class="sync-section sync-gist-only" data-page-node-id="FrlDZoSMMxXFcRvX443rvS">
                     <div class="sync-section-title" data-page-node-id="kZhL0oryNlyt5aUcmnQO2S">同步后端</div>
-                    <div class="form-tip" style="margin-bottom:6px;" data-page-node-id="ERXGysa2se8UtLzBCG1bVH">
-                        主同步使用 <b data-page-node-id="tAo6fjJOkSrheCBAhJY7nI">WebDAV</b>（桌面 / 安卓），<b>Gist 镜像默认关闭</b>。
-                        只有需要在<b data-page-node-id="WmgkivQx7tcHBQpJibE6zL">网页端（浏览器直接打开本应用）</b>实时查看与编辑数据时，才勾选下方「镜像到 Gist」，并在高级设置中填写 Token 与 Gist ID。WebDAV 不可用时自动降级走 Gist。
-                    </div>
                     <label class="checkbox-row" style="display:flex;align-items:center;gap:8px;margin-top:4px;" data-page-node-id="aWZqoAoXzd9yLRKDGTkdlH">
                         <input type="checkbox" id="mirrorGistChk" data-page-node-id="qo7QPT6qckp3n388B0Gavm">
-                        <span data-page-node-id="bWlKIlpH1nKmNEUWXMybQx">同时把数据镜像到 GitHub Gist（默认关闭，仅供网页端使用）</span>
+                        <span data-page-node-id="bWlKIlpH1nKmNEUWXMybQx">同时把数据镜像到 GitHub Gist（供网页端查看）</span>
                     </label>
                     <div class="form-tip" id="syncProviderTip" data-page-node-id="WQE5A8ppXCIcziHTGFAtgY"></div>
                 </div>
@@ -5513,12 +5540,12 @@ button.fu-att-chip:hover { border-color: var(--primary-light); }
                         <div class="form-group" data-page-node-id="JtfyDpx0qLz5BtlwHhKP38">
                             <label data-page-node-id="sbL5BOovJcvsrZkdmvPPCP">密码 / 应用密码 <span class="required" data-page-node-id="KxG3hhaUMLcyErmhj7vsHN">*</span></label>
                             <input type="password" id="webdavPass" placeholder="建议用应用密码，不要用登录密码" data-page-node-id="AMMUITmPxerVHADXt0Y10V">
-                            <div class="form-tip" data-page-node-id="2Ku5H2i9VtWhyg3dQZlDNO">密码经系统安全存储加密保存（桌面端），或存于应用私有目录；绝不会随数据上传到云端。</div>
+                            <div class="form-tip" data-page-node-id="2Ku5H2i9VtWhyg3dQZlDNO">密码加密保存在本机，不会上传。</div>
                         </div>
                         <div class="form-group" data-page-node-id="uZix1Njgqq3rHctK8AFH3n">
                             <label data-page-node-id="0e2Qj9IoLwR6OFavbjQdMH">云端文件路径</label>
                             <input type="text" id="webdavPath" value="crm-data.json" placeholder="crm-data.json" data-page-node-id="bG4A7w5zBip6QmwWvCus9o">
-                            <div class="form-tip" data-page-node-id="GCjkp0E4427GAHG00sFfQl">相对服务器根目录，例如 <code data-page-node-id="ddxxciTPR08ukBu3gcJRSx">CRM/crm-data.json</code>。子目录需先在网盘中建好（或由本应用自动创建）。</div>
+                            <div class="form-tip" data-page-node-id="GCjkp0E4427GAHG00sFfQl">相对网盘根目录，如 <code data-page-node-id="ddxxciTPR08ukBu3gcJRSx">CRM/crm-data.json</code></div>
                         </div>
                         </div><!-- /form-grid -->
                     <div class="form-group" data-page-node-id="RABDGvv8sdxgU7VVm6xEK3">
@@ -5526,6 +5553,15 @@ button.fu-att-chip:hover { border-color: var(--primary-light); }
                         <span class="form-tip" id="webdavTestResult" style="display:inline-block;margin-left:8px;" data-page-node-id="64FFcKwRRkoZvQyBTRHYRh"></span>
                     </div>
                 </div>
+                </div>
+                </div>
+                <!-- v1.1.89：低频区块折叠进「更多设置」 -->
+                <button type="button" class="sync-more-toggle collapsed" id="syncMoreToggle" data-page-node-id="syncMoreToggle">
+                    <span class="caret">&#9654;</span>
+                    <span>更多设置</span>
+                    <span class="sm-sub">连接状态 · 历史保留 · 同步操作</span>
+                </button>
+                <div class="sync-more-body hidden" id="syncMoreBody" data-page-node-id="syncMoreBody">
                 <!-- 连接状态 -->
                 <div class="sync-section" data-page-node-id="secConn">
                     <div class="sync-section-title" data-page-node-id="bQUGrjJEBDJXBDCngjzWEe">连接状态</div>
@@ -5540,7 +5576,7 @@ button.fu-att-chip:hover { border-color: var(--primary-light); }
                         </div>
                         <div class="conn-spinner" id="connSpinWebdav" style="display:none;" data-page-node-id="IsCeDg2Sl5846zcOxvDXb9"></div>
                     </div>
-                    <div class="conn-status-row status-pending" id="connRowGist" data-page-node-id="eGKCsCVkoFyYC9zypCFKPS">
+                    <div class="sync-gist-only conn-status-row status-pending" id="connRowGist" data-page-node-id="eGKCsCVkoFyYC9zypCFKPS">
                         <div class="conn-status-icon" id="connIconGist" data-page-node-id="DoEV9fURjOfj8aGeG2YJrd">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" data-page-node-id="DHLaFEUrigcN9htmCoNBqe"><circle cx="12" cy="12" r="10" data-page-node-id="iZAtfUDTLCAlqHTDCA1fXg"/><line x1="12" y1="8" x2="12" y2="12" data-page-node-id="9pRQHRZr9eLW8EvNZnAZgs"/><line x1="12" y1="16" x2="12.01" y2="16" data-page-node-id="fx8WBEFLsUgH2oBEJmBomD"/></svg>
                         </div>
@@ -5570,7 +5606,7 @@ button.fu-att-chip:hover { border-color: var(--primary-light); }
                     </div><!-- /appUpdateRow -->
                 </div><!-- /sync-section secAppUpdate -->
                 <!-- GitHub Gist 镜像（默认折叠） -->
-                <div class="sync-section" data-page-node-id="secGist">
+                <div class="sync-gist-only sync-section" data-page-node-id="secGist">
                     <button type="button" class="btn btn-ghost btn-sm sync-head-toggle" id="gistPanelToggle">&#9654; 高级：GitHub Gist 镜像设置（默认关闭，供网页端使用）</button>
                     <div id="gistPanel" data-page-node-id="CySYvmjfIMBl1TNofOMLKR">
                     <div class="sync-card">
@@ -5604,6 +5640,7 @@ button.fu-att-chip:hover { border-color: var(--primary-light); }
                 </div>
                     </div><!-- /sync-card -->
                 </div><!-- /gistPanel -->
+                </div>
                 <!-- 存储占用 -->
                 <div class="sync-section" data-page-node-id="secUsage">
                     <div class="sync-section-title" data-page-node-id="j7WgH9AZVBziywAThHDaba">存储占用</div>
@@ -5619,13 +5656,13 @@ button.fu-att-chip:hover { border-color: var(--primary-light); }
                         <div class="usage-bar" data-page-node-id="iII9svoGKCitfMGkBm8eah"><div class="usage-fill" id="remoteUsageFill" style="width:0;" data-page-node-id="pIi9YwCIUA0SHsokVOAZri"></div></div>
                         <div class="usage-card-sub" id="remoteUsageSub" data-page-node-id="bZP9lrUflYtDKm0z8zujIM">Gist 上限 1MB</div>
                     </div>
-                    <div class="usage-card" data-page-node-id="vOAiocH64dfAnuCjsPwTOf">
+                    <div class="sync-gist-only usage-card" data-page-node-id="vOAiocH64dfAnuCjsPwTOf">
                         <div class="usage-card-head" data-page-node-id="avgd8AnjnmkqqMaDb59TUv"><span class="usage-card-title" data-page-node-id="r1Treq8kb5cQsNWjWxh4PT">副 Gist 备份占用</span><span class="usage-card-value" id="backupUsageValue" data-page-node-id="MQEfrTjF8Q3fhaDQL1TmCN">--</span></div>
                         <div class="usage-bar" data-page-node-id="CKfWHmhmzbPmCQMmjyjOEh"><div class="usage-fill" id="backupUsageFill" style="width:0;" data-page-node-id="m544XrfxBLf3ZYGoVo2FdH"></div></div>
                         <div class="usage-card-sub" id="backupUsageSub" data-page-node-id="KQC3d5C1jiUzu66VgqBX3f">crm-backups.json · Gist 上限 1MB</div>
                     </div>
                 </div>
-                <div class="usage-note" data-page-node-id="QXj40Eup9pMYRdBaTYg0qG">本地存储现已与云端一致采用 Gzip 压缩（GZ1: 格式），两者均为压缩后大小、可直接对比。本地略大于云端属正常：本地额外包含界面/设置等本机字段，云端仅存同步数据。此前本地为未压缩 JSON，故显示远大于云端。</div>
+                <div class="usage-note" data-page-node-id="QXj40Eup9pMYRdBaTYg0qG">本地与云端均为压缩后大小，可直接对比。本地略大属正常（多含本机界面设置）。</div>
                     </div><!-- /sync-card -->
                 </div><!-- /sync-section secUsage -->
                 <!-- 历史记录保留策略 -->
@@ -5670,6 +5707,7 @@ button.fu-att-chip:hover { border-color: var(--primary-light); }
                 </div>
                     </div><!-- /sync-card -->
                 </div><!-- /sync-section sync-section-danger -->
+                </div><!-- /sync-more-body -->
 
 
 
@@ -5826,6 +5864,62 @@ button.fu-att-chip:hover { border-color: var(--primary-light); }
                     <button class="sync-panel-clear" onclick="window._crm.clearOperationLog()" title="清空日志" data-page-node-id="HGEBLI34IYFD0n2qlyEEWW">清空</button>
                 </div>
                 <div class="sync-log" id="operationLog" style="max-height:58vh;" data-page-node-id="BSMzcZmYDXiWUsGxBwJEnm"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 数据工具（低频功能二级页，v1.1.89） -->
+    <div class="modal-overlay" id="dataToolsModal" data-page-node-id="dataToolsModal">
+        <div class="modal" data-page-node-id="dataToolsModalInner">
+            <div class="modal-header" data-page-node-id="dataToolsModalHeader">
+                <button class="settings-back-btn" onclick="window._crm.backToSettings()" data-page-node-id="dataToolsBack">&lsaquo; 设置</button>
+                <h2 class="modal-title" data-page-node-id="dataToolsTitle">数据工具</h2>
+                <button class="modal-close" id="dataToolsClose" data-page-node-id="dataToolsCloseBtn">&times;</button>
+            </div>
+            <div class="modal-body" id="dataToolsBody" data-page-node-id="dataToolsBody">
+                <div class="tool-row" data-tool="importExport" data-page-node-id="toolImportExport">
+                    <div class="tool-ico" style="background:#FCE7F3;color:#BE185D;" data-page-node-id="toolImportExportIco">⇅</div>
+                    <div class="tool-main" data-page-node-id="toolImportExportMain">
+                        <div class="tool-name" data-page-node-id="toolImportExportName">导入导出</div>
+                        <div class="tool-desc" data-page-node-id="toolImportExportDesc">全量数据 JSON / CSV 备份与恢复</div>
+                    </div>
+                    <div class="tool-arrow" data-page-node-id="toolImportExportArrow">&rsaquo;</div>
+                </div>
+                <div class="tool-row" data-tool="cloudBackup" data-page-node-id="toolCloudBackup">
+                    <div class="tool-ico" style="background:#E0F2FE;color:#0369A1;" data-page-node-id="toolCloudBackupIco">☁</div>
+                    <div class="tool-main" data-page-node-id="toolCloudBackupMain">
+                        <div class="tool-name" data-page-node-id="toolCloudBackupName">云端备份</div>
+                        <div class="tool-desc" data-page-node-id="toolCloudBackupDesc">查看 / 恢复 / 删除云端快照</div>
+                    </div>
+                    <div class="tool-arrow" data-page-node-id="toolCloudBackupArrow">&rsaquo;</div>
+                </div>
+                <div class="tool-row" data-tool="dedup" data-page-node-id="toolDedup">
+                    <div class="tool-ico" style="background:#EDE9FE;color:#6D28D9;" data-page-node-id="toolDedupIco">⧉</div>
+                    <div class="tool-main" data-page-node-id="toolDedupMain">
+                        <div class="tool-name" data-page-node-id="toolDedupName">客户去重合并</div>
+                        <div class="tool-desc" data-page-node-id="toolDedupDesc">合并重复客户档案</div>
+                    </div>
+                    <div class="tool-arrow" data-page-node-id="toolDedupArrow">&rsaquo;</div>
+                </div>
+                <div class="tool-row" data-tool="focusCleanup" data-page-node-id="toolFocusCleanup">
+                    <div class="tool-ico" style="background:#FFEDD5;color:#C2410C;" data-page-node-id="toolFocusCleanupIco">🧹</div>
+                    <div class="tool-main" data-page-node-id="toolFocusCleanupMain">
+                        <div class="tool-name" data-page-node-id="toolFocusCleanupName">清理重复重点项</div>
+                        <div class="tool-desc" data-page-node-id="toolFocusCleanupDesc">本周重点去重 · 同步生效</div>
+                    </div>
+                    <div class="tool-arrow" data-page-node-id="toolFocusCleanupArrow">&rsaquo;</div>
+                </div>
+                <div class="tool-row danger" data-tool="resetData" data-page-node-id="toolResetData">
+                    <div class="tool-ico" style="background:#FEE2E2;color:#DC2626;" data-page-node-id="toolResetDataIco">↺</div>
+                    <div class="tool-main" data-page-node-id="toolResetDataMain">
+                        <div class="tool-name" data-page-node-id="toolResetDataName">重置演示数据</div>
+                        <div class="tool-desc" data-page-node-id="toolResetDataDesc">清空全部数据并载入示例，不可恢复</div>
+                    </div>
+                    <div class="tool-arrow" data-page-node-id="toolResetDataArrow">&rsaquo;</div>
+                </div>
+            </div>
+            <div class="modal-footer" data-page-node-id="dataToolsModalFooter">
+                <button class="btn btn-secondary" id="dataToolsCancel" data-page-node-id="dataToolsCancelBtn">关闭</button>
             </div>
         </div>
     </div>
@@ -16134,6 +16228,87 @@ function gistPanelToggleText() {
         (_gistPanelExpanded === true ? '（点击收起）' : '（默认关闭，供网页端使用）');
 }
 
+/* ══════════════ v1.1.89 云端同步页重规划 ══════════════ */
+/**
+ * 是否隐藏 Gist 相关 UI：
+ * 桌面 Electron / 安卓 Capacitor 都能走 WebDAV（canUseWebdav() 为真）→ 隐藏 Gist 配置；
+ * 纯网页端（浏览器直接打开）没有 WebDAV 主进程，Gist 是唯一同步通道 → 必须保留。
+ * ⚠️ 判定必须用 canUseWebdav()（= 有原生 HTTP 通道），不能用 isNativeAppRuntime()：
+ *    桌面/安卓必然 canUseWebdav() 为真；网页端必然为假。两端判定完全对齐，不会误伤。
+ */
+function shouldHideGistUI() { return canUseWebdav(); }
+
+/** 顶部紧凑状态条：显示后端连接状态 + 上次同步时间 */
+function renderSyncStatusBar() {
+    var bar = document.getElementById('syncStatusBar');
+    if (!bar) return;
+    var dot = document.getElementById('syncBarDot');
+    var title = document.getElementById('syncBarTitle');
+    var sub = document.getElementById('syncBarSub');
+    var davActive = canUseWebdav() && webdavConfigured();
+    var gistActive = gistConfigured() && gistMirrorEnabled();
+    var hideGist = shouldHideGistUI();
+    var st = lastConnState.webdav || { ok: null, msg: '', time: '' };
+    var cls = 'sync-status-bar';
+    var t = '', sb = '';
+    if (hideGist) {
+        if (davActive) {
+            if (st.ok === true) { cls += ' ok'; t = 'WebDAV 已连接'; }
+            else if (st.ok === false) { cls += ' bad'; t = 'WebDAV 连接失败'; }
+            else { cls += ' warn'; t = 'WebDAV 待检测'; }
+            sb = st.msg ? st.msg : '已配置坚果云等网盘';
+        } else {
+            cls += ' warn'; t = '尚未配置同步';
+            sb = '请先填写服务器地址、用户名和密码';
+        }
+    } else {
+        if (davActive || gistActive) {
+            cls += ' ok'; t = syncBackendLabel() + ' 已连接';
+            sb = '数据多端自动同步';
+        } else {
+            cls += ' warn'; t = '尚未配置同步';
+            sb = '请填写 WebDAV 或 Gist 配置';
+        }
+    }
+    var lastSync = state._meta && state._meta.lastSyncedAt;
+    if (lastSync) {
+        var ts = formatDateTime(lastSync);
+        if (ts) sb = (sb ? sb + ' · ' : '') + '上次同步 ' + ts;
+    }
+    bar.className = cls;
+    if (dot) dot.className = 'sb-dot';
+    if (title) title.textContent = t;
+    if (sub) sub.textContent = sb;
+}
+
+/** 状态条上的「测试连接」按钮 */
+async function testSyncBarConnection() {
+    try { await testConnection(true); } catch (e) { /* 静默：testConnection 内部已提示 */ }
+}
+
+/** 「更多设置」折叠开关：force=true 强制收起，force=false 强制展开，不传则切换 */
+function toggleSyncMore(force) {
+    var btn = document.getElementById('syncMoreToggle');
+    var body = document.getElementById('syncMoreBody');
+    if (!btn || !body) return;
+    // collapsed = 目标状态（true = 收起）
+    var collapsed;
+    if (force === true) collapsed = true;
+    else if (force === false) collapsed = false;
+    else collapsed = !body.classList.contains('hidden');
+    body.classList.toggle('hidden', collapsed);
+    btn.classList.toggle('collapsed', collapsed);
+    var caret = btn.querySelector('.caret');
+    if (caret) caret.innerHTML = collapsed ? '&#9654;' : '&#9660;';
+}
+
+/** 应用「隐藏 Gist」到 #syncModal */
+function applyGistUIVisibility() {
+    var m = document.getElementById('syncModal');
+    if (!m) return;
+    m.classList.toggle('hide-gist', shouldHideGistUI());
+}
+
 // 双后端下两个配置面板可见性：WebDAV 恒可见；Gist 面板默认收起，仅在使用中或用户手动展开时可见
 function applySyncProviderUI() {
     const gp = document.getElementById('gistPanel');
@@ -16151,6 +16326,11 @@ function applySyncProviderUI() {
     const bSub = document.getElementById('backupUsageSub');
     if (bSub && getBackupTarget() === 'webdav') bSub.textContent = 'crm-backups.json · WebDAV 无限制';
     renderConnStatus();
+    // v1.1.89：桌面/安卓隐藏 Gist UI；「存储占用」标题随实际后端变化
+    applyGistUIVisibility();
+    const rt = document.getElementById('syncRemoteTitle');
+    if (rt) rt.textContent = isWebdavProvider() ? '云端占用（WebDAV）' : '主 Gist 云端占用';
+    renderSyncStatusBar();
 }
 
 /**
@@ -16285,6 +16465,16 @@ function openSyncModal() {
     renderBackupUsage();
     // 加载备份 Gist 设置
 
+    // v1.1.89：更多设置折叠默认收起 + 应用 Gist 可见性
+    toggleSyncMore(true);
+    applyGistUIVisibility();
+    var moreBtn = document.getElementById('syncMoreToggle');
+    if (moreBtn && !moreBtn.dataset.bound) {
+        moreBtn.dataset.bound = '1';
+        moreBtn.addEventListener('click', function () { toggleSyncMore(); });
+    }
+    renderSyncStatusBar();
+
     document.getElementById('syncModal').classList.add('show');
     // 打开同步设置即主动连接各后端（WebDAV + Gist），实时显示连通状态，无需手动点「测试连接」
     if (syncReady()) testConnection();
@@ -16387,10 +16577,36 @@ function openOperationLogModal() { const om = mountOverlayToBody('operationLogMo
 function closeOperationLogModal() { const m = document.getElementById('operationLogModal'); if (m) m.classList.remove('show'); }
 function openImportExportModal() { const m = mountOverlayToBody('importExportModal'); if (m) m.classList.add('show'); }
 function closeImportExportModal() { const m = document.getElementById('importExportModal'); if (m) m.classList.remove('show'); }
+/* v1.1.89：数据工具二级页（低频功能入口：导入导出 / 云端备份 / 去重合并 / 清理重点 / 重置演示） */
+function openDataTools() {
+    var m = document.getElementById('dataToolsModal');
+    if (!m) return;
+    m.classList.add('show');
+    if (!m.dataset.bound) {
+        m.dataset.bound = '1';
+        var closeBtn = document.getElementById('dataToolsClose');
+        if (closeBtn) closeBtn.addEventListener('click', closeDataTools);
+        var cancelBtn = document.getElementById('dataToolsCancel');
+        if (cancelBtn) cancelBtn.addEventListener('click', closeDataTools);
+        m.querySelectorAll('.tool-row').forEach(function (row) {
+            row.addEventListener('click', function () { runDataTool(row.getAttribute('data-tool')); });
+        });
+    }
+}
+function closeDataTools() { var m = document.getElementById('dataToolsModal'); if (m) m.classList.remove('show'); }
+/** 分发数据工具页的点击动作：先关本页，再打开对应的功能弹窗 */
+function runDataTool(tool) {
+    closeDataTools();
+    if (tool === 'importExport') { openImportExportModal(); return; }
+    if (tool === 'cloudBackup') { openCloudBackupCenter(); return; }
+    if (tool === 'dedup') { openDedupModal(); return; }
+    if (tool === 'focusCleanup') { openFocusCleanup(); return; }
+    if (tool === 'resetData') { resetData(); return; }
+}
 function openSettingsCenter() { const m = document.getElementById('settingsCenterModal'); if (m) m.classList.add('show'); }
 function closeSettingsCenter() { const m = document.getElementById('settingsCenterModal'); if (m) m.classList.remove('show'); }
 function backToSettings() {
-    ['syncModal','manualBackupModal','backupRestoreModal','syncLogModal','operationLogModal','importExportModal','dynModal','attManageModal'].forEach(function(id){ var m = document.getElementById(id); if (m) m.classList.remove('show'); });
+    ['syncModal','manualBackupModal','backupRestoreModal','syncLogModal','operationLogModal','importExportModal','dynModal','attManageModal','dataToolsModal'].forEach(function(id){ var m = document.getElementById(id); if (m) m.classList.remove('show'); });
     openSettingsCenter();
 }
 
@@ -16524,6 +16740,7 @@ function renderConnStatus() {
             if (descEl) descEl.textContent = '点击「测试连接」验证 ' + m.label + ' 是否可连通';
         }
     });
+    renderSyncStatusBar();
 }
 
 /** 统一测试连接：依次测试所有已配置的后端（WebDAV + Gist），每个后端独立显示检测动画与结果。
@@ -22467,6 +22684,14 @@ window._crm = {
     openSettingsCenter,
     closeSettingsCenter,
     backToSettings,
+    openDataTools,
+    closeDataTools,
+    runDataTool,
+    toggleSyncMore,
+    renderSyncStatusBar,
+    testSyncBarConnection,
+    applyGistUIVisibility,
+    shouldHideGistUI,
     openManualBackupModal,
     openCloudBackupCenter,
     openSyncLogModal,
