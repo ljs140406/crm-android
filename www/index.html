@@ -35,9 +35,24 @@ button, .nav-item, .bottom-nav-item, .filter-chip, .icon-btn {
 button:focus, a:focus, .nav-item:focus, .bottom-nav-item:focus {
     outline: none;
 }
-button:focus-visible {
-    outline: 2px solid rgba(79, 70, 229, 0.4);
-    outline-offset: 1px;
+button:focus-visible,
+a:focus-visible,
+.nav-item:focus-visible,
+.bottom-nav-item:focus-visible,
+.filter-chip:focus-visible,
+.kf-opt:focus-visible,
+.act-btn:focus-visible,
+div[role="button"]:focus-visible,
+[tabindex="0"]:focus-visible {
+    outline: 2px solid rgba(79, 70, 229, 0.9);
+    outline-offset: 2px;
+}
+/* 深色 header 上焦点环改白色系，避免紫叠紫看不清 */
+.app-header button:focus-visible,
+.app-header a:focus-visible,
+.app-header .nav-item:focus-visible,
+.app-header .icon-btn:focus-visible {
+    outline-color: #fff;
 }
 /* 滚动容器：开启 iOS 惯性滚动 */
 .scrollable, .modal-body, .city-picker-list, .sidebar-content, .main-content, .todo-list, .customer-list, .followup-timeline, .history-list, .dashboard-grid {
@@ -54,12 +69,18 @@ button:focus-visible {
 /* 按钮最小可点击区域 44x44（Apple HIG） */
 @media (max-width: 767px) {
     .icon-btn, .modal-close, .city-picker-btn {
-        min-width: 36px;
-        min-height: 36px;
+        min-width: 44px;
+        min-height: 44px;
     }
     /* 列表项整体可点击时给一个最小高度 */
     .customer-row, .todo-item, .key-customer-item, .followup-item, .history-card {
         min-height: 56px;
+    }
+    /* 独立图标按钮补到 44px 命中区（min-* 覆盖固定宽高；fu-more 自带负 margin 抵消占位）。
+       order-btn 是紧挨的上下箭头对，不扩热区以免两块 44px 互相抢点击。 */
+    .fu-more-btn, .plan-item-del, .modal-close {
+        min-width: 44px;
+        min-height: 44px;
     }
 }
 
@@ -4130,7 +4151,7 @@ button.fu-att-chip:hover { border-color: var(--primary-light); }
 })();
 </script>
 <link rel="manifest" href="manifest.webmanifest" data-page-node-id="AAhr8p3zTSfF4UnmTeZ53A">
-<meta name="theme-color" content="#1F6FEB" data-page-node-id="yPe3EDC2eP6iZXz88gfQO9">
+
 <link rel="apple-touch-icon" href="icon.svg" data-page-node-id="yvrLxErG50FRP7u1lqwg1w">
 <style>
 /* 跟进草稿面板（localStorage 暂存，不污染真实记录） */
@@ -7116,7 +7137,7 @@ function getPendingChanges() {
 const META_PUSH_AT_FIELDS = [
     'followupTagsAt', 'fuDetailLimitAt', 'fuTrendDaysAt', 'followupDraftsAt', 'followupCollapseAt',
     'customerStatusFilterAt', 'customerSortAt', 'attCacheLimitMBAt', 'dashboardOrderAt',
-    'todoTagLibraryAt', 'intelBatchesAt', 'intelFetchRequestAt', 'reportOrderAt', 'reportRev', 'statusRev'
+    'todoTagLibraryAt', 'leadStagesAt', 'overdueStatusesAt', 'intelBatchesAt', 'intelFetchRequestAt', 'reportOrderAt', 'reportRev', 'statusRev'
 ];
 function _metaPushAtBaseline() {
     return (state._meta && state._meta._metaPushAtBaseline) || null;
@@ -7173,16 +7194,23 @@ function cleanupChangeLog() {
     _slimChangeLogEntries();
 }
 
+const UNKNOWN_STATUS_CONFIG = { code: '', name: '未分类', color: '#6b7280', bgColor: '#f3f4f6', desc: '' };
 function getStatusConfig(statusName) {
-    const configs = state.statuses || STATUS_CONFIG || [];
-    if (!statusName) return configs[configs.length - 1];
+    // 防御：state.statuses=[] 是 truthy，旧写法 `state.statuses || STATUS_CONFIG` 不会回退，
+    // 导致 configs[configs.length-1] 为 undefined，调用方读 sc.bgColor 直接崩溃。
+    const configured = state.statuses;
+    const configs = (Array.isArray(configured) && configured.length)
+        ? configured
+        : ((Array.isArray(STATUS_CONFIG) && STATUS_CONFIG.length) ? STATUS_CONFIG : [UNKNOWN_STATUS_CONFIG]);
+    const last = configs[configs.length - 1] || UNKNOWN_STATUS_CONFIG;
+    if (!statusName) return last;
     const code = statusName.charAt(0);
-    const byCode = configs.find(s => s.code === code);
+    const byCode = configs.find(s => s && s.code === code);
     if (byCode) return byCode;
     // Backward compat: legacy data may store name only
-    const byName = configs.find(s => s.name === statusName);
+    const byName = configs.find(s => s && s.name === statusName);
     if (byName) return byName;
-    return configs[configs.length - 1];
+    return last;
 }
 
 // 本地日期格式化为 YYYY-MM-DD（避免 toISOString() 的时区偏移问题）
@@ -7341,6 +7369,22 @@ function escapeHtml(text) {
     const div = document.createElement('div');
     div.textContent = text;
     return div.innerHTML;
+}
+function escapeJsArg(s) {
+    // 用于内联 onclick="fn('${...}')" 的 JS 字符串参数：
+    // HTML 解析器会先把实体解码回原字符，再交给 JS 解析，
+    // 所以必须同时做 JS 字符串转义 + HTML 属性转义。
+    return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/\\/g, '\\\\')
+        .replace(/'/g, "\\'")
+        .replace(/"/g, '&quot;')
+        .replace(/\r/g, '\\r')
+        .replace(/\n/g, '\\n')
+        .replace(/\u2028/g, '\\u2028')
+        .replace(/\u2029/g, '\\u2029');
 }
 
 function highlightText(text, query) {
@@ -7749,7 +7793,7 @@ function renderStatusChart() {
         const count = statusCounts[s.code];
         const width = (count / maxCount) * 100;
         return `
-            <div class="status-bar-item clickable" onclick="window._crm.drillDownCustomers('status','${s.code}','${escapeHtml(s.name)}')">
+            <div class="status-bar-item clickable" onclick="window._crm.drillDownCustomers('status','${escapeJsArg(s.code)}','${escapeJsArg(s.name)}')">
                 <div class="status-bar-label">
                     <span class="status-dot" style="background:${s.color}"></span>
                     ${s.name}
@@ -7810,7 +7854,7 @@ function renderCityChart() {
     container.innerHTML = sorted.map(([city, count]) => {
         const width = (count / maxCount) * 100;
         return `
-            <div class="city-bar-item clickable" onclick="window._crm.drillDownCustomers('city','${escapeHtml(city)}','${escapeHtml(city)}')">
+            <div class="city-bar-item clickable" onclick="window._crm.drillDownCustomers('city','${escapeJsArg(city)}','${escapeJsArg(city)}')">
                 <div class="city-bar-label">${city}</div>
                 <div class="city-bar-track">
                     <div class="city-bar-fill" style="width:${width}%">${count}</div>
@@ -7887,7 +7931,7 @@ function renderFollowupTrend() {
         const tip = d.key + ' · ' + d.count + ' 条' + (d.count > 0 ? '（点击查看明细）' : '');
         // 数据穿透：有数据的日期可点击查看当日跟进明细（count=0 不可点）
         const clickable = d.count > 0 ? ' clickable' : '';
-        const attr = d.count > 0 ? ' data-day-key="' + d.key + '" onclick="window._crm.openFuTrendDay(\'' + d.key + '\')"' : '';
+        const attr = d.count > 0 ? ' data-day-key="' + d.key + '" onclick="window._crm.openFuTrendDay(\'' + escapeJsArg(d.key) + '\')"' : '';
         // 柱内数值标签：有数据的柱子把条数显示在柱体内部（白字压柱色，今日深棕），zero 柱不显示避免噪音
         const valLabel = d.count > 0 ? '<span class="fu-trend-bar-val">' + d.count + '</span>' : '';
         return '<div class="fu-trend-bar-wrap' + (isToday ? ' is-today' : '') + clickable + '"' + attr + ' title="' + tip + '">' +
@@ -7978,7 +8022,7 @@ function openFuTrendRange(kind) {
         body.innerHTML = list.map(f => {
             const time = f.time ? formatDateTime(f.time) : '';
             const tag = String(f.tag || '').trim();
-            return '<div class="fu-trend-day-item" onclick="window._crm.editFollowup(\'' + f.id + '\')">' +
+            return '<div class="fu-trend-day-item" onclick="window._crm.editFollowup(\'' + escapeJsArg(f.id) + '\')">' +
                 '<div class="fu-trend-day-cust">' + escapeHtml(f.customer || '未填写客户') + '</div>' +
                 '<div class="fu-trend-day-meta">' +
                 '<span>' + escapeHtml(time) + '</span>' +
@@ -8001,7 +8045,7 @@ function openFuTrendRange(kind) {
             .sort((a, b) => b.n - a.n);
         titleEl.textContent = '覆盖客户 · ' + rows.length + ' 个';
         body.innerHTML = rows.map(r =>
-            '<div class="fu-trend-range-item" onclick="window._crm.openCustomerDetailByName(\'' + escapeAttr(r.name) + '\')">' +
+            '<div class="fu-trend-range-item" onclick="window._crm.openCustomerDetailByName(\'' + escapeJsArg(r.name) + '\')">' +
             '<div class="fu-trend-range-main"><span class="fu-trend-range-name">' + escapeHtml(r.name) + '</span>' +
             '<span class="fu-trend-range-num">' + r.n + ' 条</span></div>' +
             '<div class="fu-trend-range-sub">点击查看客户详情</div></div>'
@@ -8012,7 +8056,7 @@ function openFuTrendRange(kind) {
         titleEl.textContent = '有跟进天数 · ' + act.length + ' 天';
         body.innerHTML = act.map(d => {
             const label = d.key.slice(5).replace('-', '/');
-            return '<div class="fu-trend-range-item" onclick="window._crm.closeFuTrendRange();window._crm.openFuTrendDay(\'' + d.key + '\')">' +
+            return '<div class="fu-trend-range-item" onclick="window._crm.closeFuTrendRange();window._crm.openFuTrendDay(\'' + escapeJsArg(d.key) + '\')">' +
                 '<div class="fu-trend-range-main"><span class="fu-trend-range-name">' + label + '</span>' +
                 '<span class="fu-trend-range-num">' + d.count + ' 条</span></div>' +
                 '<div class="fu-trend-range-sub">点击查看当日跟进明细</div></div>';
@@ -8051,7 +8095,7 @@ function openFuTrendDay(key) {
         body.innerHTML = list.map(f => {
             const time = f.time ? formatDateTime(f.time) : '';
             const tag = String(f.tag || '').trim();
-            return '<div class="fu-trend-day-item" onclick="window._crm.editFollowup(\'' + f.id + '\')">' +
+            return '<div class="fu-trend-day-item" onclick="window._crm.editFollowup(\'' + escapeJsArg(f.id) + '\')">' +
                 '<div class="fu-trend-day-cust">' + escapeHtml(f.customer || '未填写客户') + '</div>' +
                 '<div class="fu-trend-day-meta">' +
                 '<span>' + escapeHtml(time) + '</span>' +
@@ -8212,6 +8256,7 @@ function isStatusInOverdueScope(statusVal) {
 function setOverdueStatuses(arr) {
     if (!state._meta) state._meta = {};
     state._meta.overdueStatuses = (Array.isArray(arr) && arr.length) ? arr.slice() : [];
+    state._meta.overdueStatusesAt = Date.now();
     saveData(); pushSettingsDebounced();
 }
 function renderOverdueThresholdFilter() {
@@ -8780,7 +8825,7 @@ function renderCustomers() {
         configs.map(s => `<option value="${s.code}">${s.name}</option>`).join('');
     const cities = [...new Set(state.customers.map(c => c.city).filter(Boolean))].sort();
     const cityOptions = `<option value="all">全部城市</option>` +
-        cities.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+        cities.map(c => `<option value="${escapeAttr(c)}">${escapeHtml(c)}</option>`).join('');
 
     // 手机端：切换为「紧凑分隔列表」（方案C）—— 桌面表格分支完全不动
     if (window.innerWidth <= 767) {
@@ -8893,10 +8938,10 @@ function renderCustomers() {
                         if (hasTodo || hasPlan) {
                             let todoGroup = '';
                             if (hasTodo) {
-                                todoGroup += '<span class="customer-todo-badge bp-badge bp-todo" data-todo-customer="' + escapeHtml(c.name) + '" title="' + todoTooltip + '">待办' + todoInfo.total + '</span>';
+                                todoGroup += '<span class="customer-todo-badge bp-badge bp-todo" data-todo-customer="' + escapeAttr(c.name) + '" title="' + todoTooltip + '">待办' + todoInfo.total + '</span>';
                                 if (todoInfo.overdue > 0) todoGroup += '<span class="customer-todo-badge bp-badge bp-overdue" title="' + todoTooltip + '">逾期' + todoInfo.overdue + '</span>';
                             }
-                            const planGroup = hasPlan ? '<span class="customer-plan-tag bp-badge bp-plan" data-plan-customer="' + escapeHtml(c.name) + '" data-plan-id="' + escapeAttr(c.id) + '" title="' + escapeAttr(planTooltip) + '">计划' + planMentions.length + '</span>' : '';
+                            const planGroup = hasPlan ? '<span class="customer-plan-tag bp-badge bp-plan" data-plan-customer="' + escapeAttr(c.name) + '" data-plan-id="' + escapeAttr(c.id) + '" title="' + escapeAttr(planTooltip) + '">计划' + planMentions.length + '</span>' : '';
                             if (hasTodo && hasPlan) {
                                 bpCell = '<div class="bp-stack"><div class="bp-row">' + todoGroup + '</div><div class="bp-row">' + planGroup + '</div></div>';
                             } else if (hasTodo) {
@@ -8917,9 +8962,9 @@ function renderCustomers() {
                                     <span class="customer-name-cell">${escapeHtml(c.name)}</span><span class="cust-star ${c.starred ? 'starred' : ''}" onclick="window._crm.toggleCustomerStar(event,'${c.id}')" title="点击标记/取消关注">${c.starred ? '★' : '☆'}</span>
                                 </td>
                                 <td class="col-bp" data-label="待办/计划">${bpCell}</td>
-                                <td class="col-followup-content clickable" data-label="跟进记录" data-followup-customer="${escapeHtml(c.name)}">
+                                <td class="col-followup-content clickable" data-label="跟进记录" data-followup-customer="${escapeAttr(c.name)}">
                                     <div class="followup-content-text">${escapeHtml(c.last_followup) || '<span class="no-data">-</span>'}</div>
-                                    <span class="row-quick-actions"><button type="button" class="rqa-btn rqa-followup" onclick="window._crm.custQuickAction('followup','${escapeAttr(c.name)}',event)" title="记一条跟进">+跟进</button><button type="button" class="rqa-btn rqa-todo" onclick="window._crm.custQuickAction('todo','${escapeAttr(c.name)}',event)" title="加一条待办">+待办</button></span>
+                                    <span class="row-quick-actions"><button type="button" class="rqa-btn rqa-followup" onclick="window._crm.custQuickAction('followup','${escapeJsArg(c.name)}',event)" title="记一条跟进">+跟进</button><button type="button" class="rqa-btn rqa-todo" onclick="window._crm.custQuickAction('todo','${escapeJsArg(c.name)}',event)" title="加一条待办">+待办</button></span>
                                 </td>
                                 <td class="col-last-followup" data-label="最后跟进时间">
                                     ${lastTime ? '<span class="time-text">' + escapeHtml(lastTime) + '</span>' + (days !== null ? '<br><span class="time-text' + (overdue ? ' time-overdue' : '') + '">' + days + '天前</span>' : '') : '<span class="no-data">-</span>'}
@@ -9034,12 +9079,12 @@ function buildCustomersMobileHTML(filtered, custLastMap, customerTodoMap, custom
         let badges = '';
         if (todoInfo) {
             const tip = escapeAttr(todoInfo.todos.slice(0, 5).map(t => ((TODO_STATUS[t.status] || TODO_STATUS.pending).name + '：' + t.title)).join('\n'));
-            badges += `<span class="customer-todo-badge bp-badge bp-todo" data-todo-customer="${escapeHtml(c.name)}" title="${tip}">待办${todoInfo.total}</span>`;
-            if (todoInfo.overdue > 0) badges += `<span class="customer-todo-badge bp-badge bp-overdue" data-todo-customer="${escapeHtml(c.name)}" title="${tip}">逾期${todoInfo.overdue}</span>`;
+            badges += `<span class="customer-todo-badge bp-badge bp-todo" data-todo-customer="${escapeAttr(c.name)}" title="${tip}">待办${todoInfo.total}</span>`;
+            if (todoInfo.overdue > 0) badges += `<span class="customer-todo-badge bp-badge bp-overdue" data-todo-customer="${escapeAttr(c.name)}" title="${tip}">逾期${todoInfo.overdue}</span>`;
         }
         if (planMentions.length > 0) {
             const ptip = escapeAttr(planMentions.map(pm => pm.day + '：' + pm.text).join('\n'));
-            badges += `<span class="customer-plan-tag bp-badge bp-plan" data-plan-customer="${escapeHtml(c.name)}" data-plan-id="${escapeAttr(c.id)}" title="${ptip}">计划${planMentions.length}</span>`;
+            badges += `<span class="customer-plan-tag bp-badge bp-plan" data-plan-customer="${escapeAttr(c.name)}" data-plan-id="${escapeAttr(c.id)}" title="${ptip}">计划${planMentions.length}</span>`;
         }
         const followup = c.last_followup ? escapeHtml(c.last_followup) : '（暂无跟进记录）';
         const timeText = lastTime ? `${lastTime}<span class="cust-m-days ${overdue ? 'cust-overdue' : ''}">· ${days}天前</span>` : '—';
@@ -9054,7 +9099,7 @@ function buildCustomersMobileHTML(filtered, custLastMap, customerTodoMap, custom
                     <span class="cust-m-time">${timeText}<span class="cust-m-arrow">›</span></span>
                 </div>
                 <div class="cust-m-badges">${badges}</div>
-                <div class="cust-m-followup col-followup-content clickable" data-followup-customer="${escapeHtml(c.name)}">${followup}</div>
+                <div class="cust-m-followup col-followup-content clickable" data-followup-customer="${escapeAttr(c.name)}">${followup}</div>
             </div>`;
     }).join('') : '';
     const emptyHTML = (filtered && filtered.length === 0) ? '<div class="cust-m-empty"><div class="cust-m-empty-icon">🔍</div><div class="cust-m-empty-title">未匹配到合适客户</div><div class="cust-m-empty-sub">当前筛选条件下没有客户</div>' + (clearBtn ? '<div class="cust-m-empty-actions">' + clearBtn + '</div>' : '') + '</div>' : '';
@@ -9669,7 +9714,7 @@ function openCustomerDetail(id) {
 
     // 从详情打开子功能后，关闭/保存子弹窗时回到本详情页
     const setRet = `window._crm._setDetailReturn('${id}');window._crm.closeCustomerModal();`;
-    const safeName = customer.name.replace(/'/g, "\\'");
+    const safeName = escapeJsArg(customer.name);
 
     const sc = getStatusConfig(customer.status);
     const followups = state.followups
@@ -9705,7 +9750,7 @@ function openCustomerDetail(id) {
                     const es = effectiveStatus(t);
                     const st = todoStatusCfg[es] || todoStatusCfg.pending;
                     const due = t.dueDate ? (t.dueTime ? formatDateStr(t.dueDate) + ' ' + t.dueTime : formatDateStr(t.dueDate)) : '';
-                    return '<div class="detail-todo-item' + (es === 'completed' ? ' done' : '') + '" onclick="' + setRet + 'window._crm.closeCustomerModal();window._crm.openTodoModal(\'' + t.id + '\')">' +
+                    return '<div class="detail-todo-item' + (es === 'completed' ? ' done' : '') + '" onclick="' + setRet + 'window._crm.closeCustomerModal();window._crm.openTodoModal(\'' + escapeJsArg(t.id) + '\')">' +
                         '<div class="detail-todo-title">' + escapeHtml(t.title || '(无标题)') + '</div>' +
                         '<div class="detail-todo-meta">' +
                         '<span class="todo-status-badge ' + st.cssClass + '">' + st.name + '</span>' +
@@ -9731,7 +9776,7 @@ function openCustomerDetail(id) {
             <div class="detail-section-title">本周计划提及 (${planMentions.length})</div>
             <div class="detail-plan-mentions">
                 ${planMentions.map(function (m) {
-                    return '<div class="detail-plan-mention-item dpm-click" title="查看该客户本周计划" onclick="' + setRet + 'window._crm.closeCustomerModal();window._crm.openCustomerPlan(\'' + id + '\')"><span class="dpm-tag">' + m.day + '</span><span class="dpm-text">' + escapeHtml(m.text) + '</span></div>';
+                    return '<div class="detail-plan-mention-item dpm-click" title="查看该客户本周计划" onclick="' + setRet + 'window._crm.closeCustomerModal();window._crm.openCustomerPlan(\'' + escapeJsArg(id) + '\')"><span class="dpm-tag">' + m.day + '</span><span class="dpm-text">' + escapeHtml(m.text) + '</span></div>';
                 }).join('')}
             </div>
         </div>
@@ -9792,10 +9837,10 @@ function openCustomerDetail(id) {
         </div>
         ` : ''}
         ${customFieldsHtml}
-        ${customer.last_followup ? `
+        ${(followups[0] ? followups[0].content : customer.last_followup) ? `
         <div class="detail-section">
             <div class="detail-section-title">最新跟进记录${followups[0] ? fuTagBadgeHtml(followups[0].tag) : ''}</div>
-            <div class="detail-section-content" style="padding:10px;background:var(--gray-50);border-radius:8px;">${escapeHtml(customer.last_followup)}</div>
+            <div class="detail-section-content" style="padding:10px;background:var(--gray-50);border-radius:8px;">${escapeHtml(followups[0] ? followups[0].content : customer.last_followup)}</div>
         </div>
         ` : ''}
         <div class="detail-section">
@@ -9809,12 +9854,12 @@ function openCustomerDetail(id) {
             <div id="detailFuHistoryBox"></div>
         </div>
         <div class="detail-section" style="padding:0;background:none;border:none;box-shadow:none;">
-            <button class="btn btn-secondary" style="width:100%;" onclick="window._crm.closeCustomerModal();window._crm.setIntelCustomerFilter('${id}');window._crm.navigateTo('intel');">📊 企业情报(${_intelCountForCustomer(id)})</button>
+            <button class="btn btn-secondary" style="width:100%;" onclick="window._crm.closeCustomerModal();window._crm.setIntelCustomerFilter('${escapeJsArg(id)}');window._crm.navigateTo('intel');">📊 企业情报(${_intelCountForCustomer(id)})</button>
         </div>
         ${todosHtml}
         ${planMentionsHtml}
         <div class="detail-actions">
-            <button class="btn btn-primary" onclick="${setRet}window._crm.openEditModal('${id}')">编辑客户</button>
+            <button class="btn btn-primary" onclick="${setRet}window._crm.openEditModal('${escapeJsArg(id)}')">编辑客户</button>
             <button class="btn btn-secondary" onclick="${setRet}window._crm.openFollowupModal('${safeName}')">添加跟进</button>
             <button class="btn btn-secondary" onclick="${setRet}window._crm.openTodoModal(null,'${safeName}')">添加待办</button>
             <button class="btn btn-secondary" onclick="${setRet}window._crm.openPlanAddModal('${id}')">添加计划</button>
@@ -9851,10 +9896,10 @@ function renderDetailFollowupHistory() {
     const _showAll = _limit <= 0;
     const _visible = _showAll ? filtered : filtered.slice(0, _limit);
     const setRet = `window._crm._setDetailReturn('${customer.id}');window._crm.closeCustomerModal();`;
-    const safeName = customer.name.replace(/'/g, "\\'");
+    const safeName = escapeJsArg(customer.name);
     box.innerHTML = `
         ${chips.length > 1 ? `<div class="fu-tag-chip-row">${chips.map(c =>
-            `<button type="button" class="fu-tag-chip${c.v === _detailFuTag ? ' active' : ''}" onclick="window._crm.filterDetailFu('${escapeHtml(c.v)}')">${escapeHtml(c.t)}(${c.n})</button>`).join('')}</div>` : ''}
+            `<button type="button" class="fu-tag-chip${c.v === _detailFuTag ? ' active' : ''}" onclick="window._crm.filterDetailFu('${escapeJsArg(c.v)}')">${escapeHtml(c.t)}(${c.n})</button>`).join('')}</div>` : ''}
         <div class="detail-followup-list">
             ${filtered.length === 0 ? '<div style="color:var(--text-secondary);font-size:13px;padding:8px 0;">' + (_detailFuTag === 'all' ? '暂无跟进记录' : '该标签下暂无跟进记录') + '</div>' :
                 _visible.map(f => `
@@ -10068,7 +10113,7 @@ function renderCityPickerList(keyword, tab) {
     // 无匹配时的「添加为新城市」候选项：输入即模糊搜索，没搜到就新建
     function addNewCityItem() {
         if (!rawKw) return '';
-        return `<div class="city-picker-item city-picker-add" data-city="${escapeHtml(rawKw)}">
+        return `<div class="city-picker-item city-picker-add" data-city="${escapeAttr(rawKw)}">
             <span class="add-icon">＋</span>
             <span>添加「${escapeHtml(rawKw)}」为新城市</span>
         </div>`;
@@ -10088,7 +10133,7 @@ function renderCityPickerList(keyword, tab) {
             html = addItem || `<div class="city-picker-empty">${kw ? '没有匹配的城市' : '还没有使用过任何城市'}</div>`;
         } else {
             html = filtered.map(([c, n]) => `
-                <div class="city-picker-item" data-city="${escapeHtml(c)}">
+                <div class="city-picker-item" data-city="${escapeAttr(c)}">
                     <span>${escapeHtml(c)}</span><span class="count">${n}</span>
                 </div>
             `).join('');
@@ -10112,7 +10157,7 @@ function renderCityPickerList(keyword, tab) {
             hasAny = true;
             html += `<div class="city-picker-group-title">已使用（${usedFiltered.length}）</div>`;
             html += usedFiltered.map(([c, n]) => `
-                <div class="city-picker-item" data-city="${escapeHtml(c)}">
+                <div class="city-picker-item" data-city="${escapeAttr(c)}">
                     <span>${escapeHtml(c)}</span><span class="count">${n}</span>
                 </div>
             `).join('');
@@ -10127,7 +10172,7 @@ function renderCityPickerList(keyword, tab) {
             hasAny = true;
             html += `<div class="city-picker-group-title">${escapeHtml(groupName)}</div>`;
             html += matched.map(c => `
-                <div class="city-picker-item" data-city="${escapeHtml(c)}">
+                <div class="city-picker-item" data-city="${escapeAttr(c)}">
                     <span>${escapeHtml(c)}</span>
                 </div>
             `).join('');
@@ -10228,17 +10273,17 @@ function showCityInputSuggest() {
 
     // 无匹配 → 提供「添加为新城市」
     if (raw && usedSorted.length === 0 && commonFiltered.length === 0) {
-        html += `<div class="cc-suggest-item cc-suggest-create" data-city="${escapeHtml(raw)}">+ 添加「${escapeHtml(raw)}」为新城市</div>`;
+        html += `<div class="cc-suggest-item cc-suggest-create" data-city="${escapeAttr(raw)}">+ 添加「${escapeHtml(raw)}」为新城市</div>`;
     }
 
     // 已使用城市
     usedSorted.forEach(([c, n]) => {
-        html += `<div class="cc-suggest-item cc-suggest-city" data-city="${escapeHtml(c)}"><span class="cc-suggest-name">${escapeHtml(c)}</span><span class="cc-suggest-count">${n}</span></div>`;
+        html += `<div class="cc-suggest-item cc-suggest-city" data-city="${escapeAttr(c)}"><span class="cc-suggest-name">${escapeHtml(c)}</span><span class="cc-suggest-count">${n}</span></div>`;
     });
 
     // 常用城市
     commonFiltered.forEach(c => {
-        html += `<div class="cc-suggest-item cc-suggest-city" data-city="${escapeHtml(c)}"><span class="cc-suggest-name">${escapeHtml(c)}</span><span class="cc-suggest-hint">常用</span></div>`;
+        html += `<div class="cc-suggest-item cc-suggest-city" data-city="${escapeAttr(c)}"><span class="cc-suggest-name">${escapeHtml(c)}</span><span class="cc-suggest-hint">常用</span></div>`;
     });
 
     if (!raw) {
@@ -10365,7 +10410,7 @@ function renderCustomerPickerList(keyword, tab) {
             const fc = followupCounts[name] || 0;
             const countText = (tc + fc) > 0 ? `跟进${fc} 待办${tc}` : '';
             return `
-                <div class="city-picker-item" data-customer="${escapeHtml(name)}">
+                <div class="city-picker-item" data-customer="${escapeAttr(name)}">
                     <span>${escapeHtml(name)}</span>
                     ${countText ? `<span class="count">${countText}</span>` : ''}
                 </div>
@@ -10409,8 +10454,8 @@ function addCustomFieldRow(label, value) {
     const row = document.createElement('div');
     row.className = 'custom-field-row';
     row.innerHTML = `
-        <input type="text" class="cf-label" placeholder="字段名" value="${escapeHtml(label)}">
-        <input type="text" class="cf-value" placeholder="字段值" value="${escapeHtml(value)}">
+        <input type="text" class="cf-label" placeholder="字段名" value="${escapeAttr(label)}">
+        <input type="text" class="cf-value" placeholder="字段值" value="${escapeAttr(value)}">
         <button type="button" class="cf-remove" title="删除此字段">&times;</button>
     `;
     row.querySelector('.cf-remove').addEventListener('click', function() {
@@ -10946,7 +10991,7 @@ function renderFollowupTagMenu(menuEl) {
     const tags = getFollowupTags();
     const opts = [{ v: 'all', t: '全部标签' }, { v: 'none', t: '未分类' }].concat(tags.map(t => ({ v: t, t: t })));
     menuEl.innerHTML = opts.map(o =>
-        '<button type="button" class="followup-filter-opt' + (o.v === followupTagFilter ? ' active' : '') + '" data-tag="' + escapeHtml(o.v) + '">' + escapeHtml(o.t) + '</button>'
+        '<button type="button" class="followup-filter-opt' + (o.v === followupTagFilter ? ' active' : '') + '" data-tag="' + escapeAttr(o.v) + '">' + escapeHtml(o.t) + '</button>'
     ).join('');
 }
 // ===== 跟进弹窗：标签单选 chips（点击选中 / 再点取消 = 未分类） =====
@@ -10957,7 +11002,7 @@ function renderFollowupTagSelect(selected) {
     if (!box) return;
     const tags = getFollowupTags();
     box.innerHTML = tags.map(t =>
-        '<button type="button" class="fu-tag-chip' + (t === _followupTagSel ? ' active' : '') + '" data-tag="' + escapeHtml(t) + '" onclick="window._crm.pickFollowupTag(\'' + escapeHtml(t) + '\')">' + escapeHtml(t) + '</button>'
+        '<button type="button" class="fu-tag-chip' + (t === _followupTagSel ? ' active' : '') + '" data-tag="' + escapeAttr(t) + '" onclick="window._crm.pickFollowupTag(\'' + escapeJsArg(t) + '\')">' + escapeHtml(t) + '</button>'
     ).join('') + '<button type="button" class="fu-tag-chip" style="color:var(--text-secondary);border-style:dashed;" title="在 设置中心 → 跟进偏好 中自定义标签" onclick="window._crm.openFollowupPrefs()">管理</button>';
 }
 function pickFollowupTag(tag) {
@@ -11033,7 +11078,7 @@ function renderFollowups() {
             <div class="followup-item">
                 <div class="followup-card">
                     <div class="followup-card-top">
-                        <span class="followup-customer" onclick="window._crm.openCustomerDetailByName('${escapeHtml(f.customer)}')">${escapeHtml(f.customer)}</span>
+                        <span class="followup-customer" onclick="window._crm.openCustomerDetailByName('${escapeJsArg(f.customer)}')">${escapeHtml(f.customer)}</span>
                         <button type="button" class="fu-more-btn" title="更多操作" onclick="event.stopPropagation();window._crm.toggleFuMenu(this)">⋮</button>
                         <div class="fu-more-menu hidden" onclick="event.stopPropagation()">
                             <button type="button" onclick="window._crm.editFollowup('${f.id}');window._crm._closeFuMenus()">编辑</button>
@@ -11127,15 +11172,16 @@ function renderFollowupsByCustomer(container, followups) {
                 </div>`;
         }).join('');
         const escaped = escapeHtml(name);
+        const jsName = escapeJsArg(name);
         const chev = collapsed ? '▸' : '▾';
         const more = (collapsed && items.length > 1)
-            ? '<div class="followup-item"><div class="followup-card" style="text-align:center;color:var(--primary);font-size:12px;padding:8px;cursor:pointer;" onclick="event.stopPropagation();window._crm.toggleFuCustomer(\'' + escaped.replace(/'/g, "\\'") + '\')">展开该客户其余 ' + (items.length - 1) + ' 条 ▾</div></div>'
+            ? '<div class="followup-item"><div class="followup-card" style="text-align:center;color:var(--primary);font-size:12px;padding:8px;cursor:pointer;" onclick="event.stopPropagation();window._crm.toggleFuCustomer(\'' + jsName + '\')">展开该客户其余 ' + (items.length - 1) + ' 条 ▾</div></div>'
             : '';
         return `
             <div class="followup-group">
-                <div class="followup-group-header" onclick="window._crm.toggleFuCustomer('${escaped}')" style="cursor:pointer;">
+                <div class="followup-group-header" onclick="window._crm.toggleFuCustomer('${jsName}')" style="cursor:pointer;">
                     <span class="followup-group-name">${escaped}<span style="margin-left:6px;color:var(--text-secondary);font-size:12px;">${chev}</span></span>
-                    <span class="followup-group-count" onclick="event.stopPropagation();window._crm.openCustomerDetailByName('${escaped}')" title="查看客户详情">${groups[name].length} 条 ›</span>
+                    <span class="followup-group-count" onclick="event.stopPropagation();window._crm.openCustomerDetailByName('${jsName}')" title="查看客户详情">${groups[name].length} 条 ›</span>
                 </div>
                 ${cards}
                 ${more}
@@ -11200,7 +11246,7 @@ function openFollowupModal(customerName, id) {
     editingFollowupId = id || null;
     // 填充客户名称列表
     const list = document.getElementById('customerNameList');
-    list.innerHTML = state.customers.map(c => `<option value="${escapeHtml(c.name)}">`).join('');
+    list.innerHTML = state.customers.map(c => `<option value="${escapeAttr(c.name)}">`).join('');
 
     const titleEl = document.querySelector('#followupModal .modal-title');
     const deleteBtn = document.getElementById('deleteFollowupBtn');
@@ -11417,13 +11463,13 @@ function openQuickFuSheet() {
     if (row) {
         row.innerHTML = recents.length
             ? recents.map(function (n) {
-                return '<button type="button" class="qf-cust-chip" data-cust="' + escapeHtml(n) + '">' + escapeHtml(n) + '</button>';
+                return '<button type="button" class="qf-cust-chip" data-cust="' + escapeAttr(n) + '">' + escapeHtml(n) + '</button>';
             }).join('')
             : '<span class="qf-empty">暂无跟进记录，直接输入客户名称</span>';
     }
     // 客户名 datalist（全部客户，便于输入老客户）
     const dl = document.getElementById('qfCustList');
-    if (dl) dl.innerHTML = state.customers.map(function (c) { return '<option value="' + escapeHtml(c.name) + '">'; }).join('');
+    if (dl) dl.innerHTML = state.customers.map(function (c) { return '<option value="' + escapeAttr(c.name) + '">'; }).join('');
     const cin = document.getElementById('qfCustomer');
     if (cin) cin.value = '';
     const ct = document.getElementById('qfContent');
@@ -11432,7 +11478,7 @@ function openQuickFuSheet() {
     const tr = document.getElementById('qfTagRow');
     if (tr) {
         tr.innerHTML = getFollowupTags().map(function (t) {
-            return '<button type="button" class="fu-tag-chip" data-tag="' + escapeHtml(t) + '">' + escapeHtml(t) + '</button>';
+            return '<button type="button" class="fu-tag-chip" data-tag="' + escapeAttr(t) + '">' + escapeHtml(t) + '</button>';
         }).join('');
     }
     document.getElementById('quickFuSheet').classList.add('show');
@@ -11711,7 +11757,7 @@ function openFollowupHistory(customerName) {
         </div>
         <div id="fuHistListBox"></div>
         <div class="followup-history-add-btn" style="display:none">
-            <button class="btn btn-primary" style="width:100%;" onclick="window._crm.closeFollowupHistoryKeepReturn();window._crm.openFollowupModal('${customerName.replace(/'/g, "\\'")}')">
+            <button class="btn btn-primary" style="width:100%;" onclick="window._crm.closeFollowupHistoryKeepReturn();window._crm.openFollowupModal('${escapeJsArg(customerName)}')">
                 + 添加跟进记录
             </button>
         </div>
@@ -11740,7 +11786,7 @@ function renderFollowupHistoryList() {
     const filtered = (_histFuTag === 'all') ? all : all.filter(f => String(f.tag || '').trim() === _histFuTag);
     box.innerHTML = `
         ${chips.length > 1 ? `<div class="fu-tag-chip-row" style="padding:8px 4px 2px;">${chips.map(c =>
-            `<button type="button" class="fu-tag-chip${c.v === _histFuTag ? ' active' : ''}" onclick="window._crm.filterHistFu('${escapeHtml(c.v)}')">${escapeHtml(c.t)}(${c.n})</button>`).join('')}</div>` : ''}
+            `<button type="button" class="fu-tag-chip${c.v === _histFuTag ? ' active' : ''}" onclick="window._crm.filterHistFu('${escapeJsArg(c.v)}')">${escapeHtml(c.t)}(${c.n})</button>`).join('')}</div>` : ''}
         ${filtered.length === 0 ? `
             <div class="empty-state" style="padding: 40px 20px;">
                 <div class="title">${_histFuTag === 'all' ? '暂无跟进记录' : '该标签下暂无跟进记录'}</div>
@@ -11837,9 +11883,9 @@ function renderFuPrefTagList() {
         const c = _fuTagColor(t);
         return '<div class="fu-pref-row">' +
             '<span class="fu-pref-dot" style="background:' + c.fg + '"></span>' +
-            '<input type="text" class="fu-pref-name" maxlength="12" value="' + escapeHtml(t) + '" data-old="' + escapeHtml(t) + '" onchange="window._crm.fuTagRename(this)">' +
+            '<input type="text" class="fu-pref-name" maxlength="12" value="' + escapeAttr(t) + '" data-old="' + escapeAttr(t) + '" onchange="window._crm.fuTagRename(this)">' +
             '<span style="color:var(--text-secondary);font-size:12px;flex:0 0 auto;">' + (usedCount[t] || 0) + ' 条</span>' +
-            '<button type="button" class="fu-pref-del" onclick="window._crm.fuTagDelete(\'' + escapeHtml(t) + '\')">删除</button>' +
+            '<button type="button" class="fu-pref-del" onclick="window._crm.fuTagDelete(\'' + escapeJsArg(t) + '\')">删除</button>' +
             '</div>';
     }).join('');
 }
@@ -11851,7 +11897,7 @@ function renderFuPrefOverdueStatusList() {
     box.innerHTML = configs.map(function (s) {
         var on = !allow || allow.indexOf(s.code) >= 0;
         return '<label class="fu-pref-status-opt">' +
-            '<input type="checkbox" data-code="' + escapeHtml(s.code) + '"' + (on ? ' checked' : '') + '>' +
+            '<input type="checkbox" data-code="' + escapeAttr(s.code) + '"' + (on ? ' checked' : '') + '>' +
             '<span class="fu-pref-status-dot" style="background:' + s.color + '"></span>' +
             '<span>' + escapeHtml(s.name) + '</span>' +
             '</label>';
@@ -13349,7 +13395,7 @@ function openPlanAddModal(id) {
         +   '</div>'
         +   '<div class="modal-footer">'
         +     '<button type="button" class="btn btn-secondary" onclick="window._crm.closePlanAddModal()">取消</button>'
-        +     '<button type="button" class="btn btn-primary" onclick="window._crm.savePlanAdd(\'' + escapeAttr(id) + '\')">保存</button>'
+        +     '<button type="button" class="btn btn-primary" onclick="window._crm.savePlanAdd(\'' + escapeJsArg(id) + '\')">保存</button>'
         +   '</div>'
         + '</div>';
     modal.classList.add('show');
@@ -13990,7 +14036,7 @@ function performSearch(query) {
     if (followups.length) {
         html += groupTitle('跟进记录', followups.length);
         html += followups.map(f => {
-            const safeName = (f.customer || '').replace(/'/g, "\\'");
+            const safeName = escapeJsArg(f.customer || '');
             return `
             <div class="search-result-item" onclick="window._crm.closeSearch();window._crm.openFollowupHistory('${safeName}')">
                 <div class="name">${highlightText(f.customer || '（未关联客户）', query)}</div>
@@ -14006,7 +14052,7 @@ function performSearch(query) {
             const st = (TODO_STATUS && TODO_STATUS[t.status]) || TODO_STATUS.pending;
             const safeName = (t.customerName || '').replace(/'/g, "\\'");
             return `
-            <div class="search-result-item" onclick="window._crm.closeSearch();window._crm.navigateTo('todos');window._crm.openTodoModal('${t.id}')">
+            <div class="search-result-item" onclick="window._crm.closeSearch();window._crm.navigateTo('todos');window._crm.openTodoModal('${escapeJsArg(t.id)}')">
                 <div class="name">${highlightText(t.title || '(无标题)', query)}</div>
                 <div class="meta"><span class="todo-status-badge ${st.cssClass}">${st.name}</span>${t.customerName ? ' · ' + highlightText(t.customerName, query) : ''}${t.dueDate ? ' · ' + formatDateStr(t.dueDate) : ''}${_todoTagsHtml(t)}</div>
                 ${t.desc ? `<div class="search-result-snippet">${highlightText(t.desc, query)}</div>` : ''}
@@ -14041,6 +14087,9 @@ function exportData(ext) {
             // 转介绍线索自定义状态：随备份一起保存，恢复后仍可继续用（否则备份还原后自定义档全丢）
             leadStages: getCustomLeadStages(),
             leadStagesAt: (state._meta && state._meta.leadStagesAt) || 0,
+// 参与超期预警的状态范围：备份还原后超期判断保持一致
+overdueStatuses: (state._meta && Array.isArray(state._meta.overdueStatuses)) ? state._meta.overdueStatuses.slice() : [],
+overdueStatusesAt: (state._meta && state._meta.overdueStatusesAt) || 0,
             counts: {
                 customers: state.customers.length,
                 followups: state.followups.length,
@@ -17274,12 +17323,12 @@ function fuAttRenderList() {
     box.innerHTML = items.map(function (it) {
         const a = it.att;
         const isImg = attIsImage(a.mime);
-        return '<div class="fu-att-chip' + (isImg ? ' is-img' : '') + '" data-att="' + escapeHtml(a.id) + '">' +
+        return '<div class="fu-att-chip' + (isImg ? ' is-img' : '') + '" data-att="' + escapeAttr(a.id) + '">' +
             '<span class="fu-att-ico">' + (isImg ? '🖼' : '📎') + '</span>' +
-            '<span class="fu-att-name" title="' + escapeHtml(a.name || '') + '">' + escapeHtml(a.name || '未命名文件') + '</span>' +
+            '<span class="fu-att-name" title="' + escapeAttr(a.name || '') + '">' + escapeHtml(a.name || '未命名文件') + '</span>' +
             '<span class="fu-att-size">' + formatBytes(a.size || 0) + '</span>' +
             (it.saved
-                ? '<button type="button" class="fu-att-del" title="移除该附件" data-del="' + escapeHtml(a.id) + '">×</button>'
+                ? '<button type="button" class="fu-att-del" title="移除该附件" data-del="' + escapeAttr(a.id) + '">×</button>'
                 : '<span class="fu-att-new" title="保存跟进后生效">新</span>') +
             '</div>';
     }).join('');
@@ -17323,7 +17372,7 @@ function fuAttHtml(f) {
     if (!atts.length) return '';
     return '<div class="fu-att-row">' + atts.map(function (a) {
         const isImg = attIsImage(a.mime);
-        return '<button type="button" class="fu-att-chip' + (isImg ? ' is-img' : '') + '" title="' + escapeHtml(a.name || '') + '（' + formatBytes(a.size || 0) + '，点击查看）" onclick="event.stopPropagation();window._crm.openAttViewer(\'' + escapeHtml(a.id) + '\', \'' + escapeHtml(f.id) + '\')">' +
+        return '<button type="button" class="fu-att-chip' + (isImg ? ' is-img' : '') + '" title="' + escapeAttr(a.name || '') + '（' + formatBytes(a.size || 0) + '，点击查看）" onclick="event.stopPropagation();window._crm.openAttViewer(\'' + escapeJsArg(a.id) + '\', \'' + escapeJsArg(f.id) + '\')">' +
             '<span class="fu-att-ico">' + (isImg ? '🖼' : '📎') + '</span>' +
             '<span class="fu-att-name">' + escapeHtml(a.name || '未命名文件') + '</span>' +
             '<span class="fu-att-size">' + formatBytes(a.size || 0) + '</span>' +
@@ -17361,7 +17410,7 @@ async function attViewerRender() {
     try {
         const url = await attDataUrl(a);
         if (attIsImage(a.mime)) {
-            body.innerHTML = '<img class="att-view-img" src="' + url + '" alt="' + escapeHtml(a.name || '') + '">';
+            body.innerHTML = '<img class="att-view-img" src="' + url + '" alt="' + escapeAttr(a.name || '') + '">';
         } else {
             body.innerHTML = '<div class="att-view-file">' +
                 '<div class="att-view-file-ico">📎</div>' +
@@ -17476,15 +17525,15 @@ function renderAttOverview() {
             const date = it.followupTime ? formatDate(it.followupTime) : '';
             return '<div class="att-ov-row">' +
                 '<span class="att-ov-tag ' + (isImg ? 'is-img' : 'is-file') + '">' + (isImg ? 'IMG' : 'FILE') + '</span>' +
-                '<span class="att-ov-name" title="' + escapeHtml(a.name || '') + '">' + escapeHtml(a.name || '未命名文件') + '</span>' +
+                '<span class="att-ov-name" title="' + escapeAttr(a.name || '') + '">' + escapeHtml(a.name || '未命名文件') + '</span>' +
                 '<span class="att-ov-date">' + escapeHtml(date) + '</span>' +
                 '<span class="att-ov-size">' + formatBytes(a.size || 0) + '</span>' +
-                '<button type="button" class="att-ov-btn view" data-view="' + escapeHtml(a.id) + '" data-fu="' + escapeHtml(it.followupId) + '">查看</button>' +
-                '<button type="button" class="att-ov-btn del" data-del="' + escapeHtml(a.id) + '" data-fu="' + escapeHtml(it.followupId) + '">删除</button>' +
+                '<button type="button" class="att-ov-btn view" data-view="' + escapeAttr(a.id) + '" data-fu="' + escapeAttr(it.followupId) + '">查看</button>' +
+                '<button type="button" class="att-ov-btn del" data-del="' + escapeAttr(a.id) + '" data-fu="' + escapeAttr(it.followupId) + '">删除</button>' +
               '</div>';
         }).join('') : '';
         return '<div class="att-ov-group">' +
-            '<div class="att-ov-group-head" data-cust="' + escapeHtml(k) + '">' +
+            '<div class="att-ov-group-head" data-cust="' + escapeAttr(k) + '">' +
               '<span class="att-ov-caret">' + (expanded ? '▾' : '▸') + '</span>' +
               '<span class="att-ov-cust">' + escapeHtml(k) + '</span>' +
               '<span class="att-ov-meta">' + g.count + ' 个附件 · ' + formatBytes(g.bytes) + '</span>' +
@@ -18671,7 +18720,7 @@ function renderIntel() {
         const b = batches.filter(function (x) { return x.batchId === intelBatchFilter; })[0];
         note.innerHTML = b
             ? '当前查看<b>第 ' + b.batchNo + ' 次</b>抓取（' + escapeHtml(b.createdAt || '') + '）· ' + items.length + ' 条 · 历史批次独立保存、不覆盖'
-            : '共 <b>' + items.length + '</b> 条情报，来自 <b>' + batches.length + '</b> 个抓取批次；历史不覆盖、可回溯';
+            : '共 <b>' + items.length + '</b> 条情报，涉及 <b>' + (new Set(items.map(function (x) { return x.batchId; }).filter(Boolean))).size + '</b> 个抓取批次；历史不覆盖、可回溯';
     }
     const req = getIntelFetchRequest();
     const reqEl = document.getElementById('intelReqStatus');
@@ -18706,7 +18755,7 @@ function renderIntel() {
         const custName = cust ? cust.name : '';
         listEl.innerHTML =
             '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">' +
-                '<button type="button" class="btn btn-sm btn-secondary" onclick="window._crm.navigateTo(\'customers\');window._crm.openCustomerDetail(\'' + escapeAttr(intelCustomerFilter) + '\')">← 返回「' + escapeHtml(custName || '客户') + '」详情</button>' +
+                '<button type="button" class="btn btn-sm btn-secondary" onclick="window._crm.navigateTo(\'customers\');window._crm.openCustomerDetail(\'' + escapeJsArg(intelCustomerFilter) + '\')">← 返回「' + escapeHtml(custName || '客户') + '」详情</button>' +
                 '<div class="intel-filter-chip" data-intel-cust-filter="1">← 查看全部客户</div>' +
             '</div>' +
             (items.length ? '<div class="intel-group-items">' + items.map(_itemHtml).join('') + '</div>'
@@ -18787,7 +18836,7 @@ function renderIntelCustomer() {
     el.innerHTML =
         '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">' +
             '<button type="button" class="btn btn-sm btn-secondary" onclick="window._crm.navigateTo(\'intel\')">← 返回情报</button>' +
-            (cust ? '<button type="button" class="btn btn-sm btn-primary" onclick="window._crm.navigateTo(\'customers\');window._crm.openCustomerDetail(\'' + escapeAttr(id) + '\')">查看客户详情</button>' : '') +
+            (cust ? '<button type="button" class="btn btn-sm btn-primary" onclick="window._crm.navigateTo(\'customers\');window._crm.openCustomerDetail(\'' + escapeJsArg(id) + '\')">查看客户详情</button>' : '') +
         '</div>' +
         '<div class="usage-card" style="margin-bottom:10px;">' +
             '<div class="usage-card-value" style="font-size:16px;">' + escapeHtml(custName) + '</div>' +
@@ -18976,6 +19025,9 @@ function getSyncPayload() {
             // 另一端永远看不到（applyRemoteData 读 remoteData._meta.leadStages，读不到即回落固定两档）。
             leadStages: getCustomLeadStages(),
             leadStagesAt: (state._meta && state._meta.leadStagesAt) || 0,
+// 「参与超期未跟进预警的客户状态」范围（数组 At-LWW）；空数组=不限制（兼容既有行为）
+overdueStatuses: (state._meta && Array.isArray(state._meta.overdueStatuses)) ? state._meta.overdueStatuses.slice() : [],
+overdueStatusesAt: (state._meta && state._meta.overdueStatusesAt) || 0,
             // 企业情报 V2：intelSchema 是「双端都已升级」的闸门标记。旧版 App 的 payload 是字段白名单，
             // push 整包时会把 intel 抹掉；写回脚本检测此标记缺失即拒写（防止旧端静默清空情报）。
             intelSchema: 1,
@@ -19551,6 +19603,9 @@ function applyRemoteData(remoteData) {
     const _localTodoTagLibAtSnap = (state._meta && state._meta.todoTagLibraryAt) || 0;
     const _localLeadStagesSnap = (state._meta && Array.isArray(state._meta.leadStages)) ? state._meta.leadStages.slice() : [];
     const _localLeadStagesAtSnap = (state._meta && state._meta.leadStagesAt) || 0;
+// 超期预警状态范围：数组 At-LWW，覆盖前取本地快照（铁律6）
+const _localOverdueSnap = (state._meta && Array.isArray(state._meta.overdueStatuses)) ? state._meta.overdueStatuses.slice() : [];
+const _localOverdueAtSnap = (state._meta && state._meta.overdueStatusesAt) || 0;
     const _localDraftsSnap = Array.isArray(state._meta && state._meta.followupDrafts) ? state._meta.followupDrafts.slice() : [];
     const _localDraftsAtSnap = (state._meta && state._meta.followupDraftsAt) || 0;
     const _localColSnap = !!(state._meta && state._meta.followupCollapse);
@@ -19723,6 +19778,21 @@ function applyRemoteData(remoteData) {
         state._meta.leadStages = _remoteLeadStages;
         state._meta.leadStagesAt = _remoteLeadStagesAt;
     }
+// 参与超期未跟进预警的客户状态：数组 At-LWW（空数组=不限制的语义必须保留）
+{
+const _remoteOverdue = Array.isArray(remoteData._meta && remoteData._meta.overdueStatuses) ? remoteData._meta.overdueStatuses.slice() : [];
+const _remoteOverdueAt = (remoteData._meta && remoteData._meta.overdueStatusesAt) || 0;
+if (_remoteOverdueAt > _localOverdueAtSnap) {
+state._meta.overdueStatuses = _remoteOverdue;
+state._meta.overdueStatusesAt = _remoteOverdueAt;
+} else if (_localOverdueAtSnap > 0) {
+state._meta.overdueStatuses = _localOverdueSnap;
+state._meta.overdueStatusesAt = _localOverdueAtSnap;
+} else if (_remoteOverdue.length) {
+state._meta.overdueStatuses = _remoteOverdue;
+state._meta.overdueStatusesAt = _remoteOverdueAt;
+}
+}
     // 标签库只影响管理面板与编辑弹窗「常用标签」（筛选栏只显示真正被使用的标签），
     // 因此这里直接重绘这两处，不往 changes 里塞伪实体记录。
     if (_todoTagLibChanged) {
@@ -21730,7 +21800,7 @@ function todoItemHtml(t) {
                     </span>
                     <span class="todo-status-badge ${st.cssClass}">${st.name}</span>
                     ${dueDisplay ? `<span class="todo-item-date${isOverdue ? ' overdue-date' : ''}">${dueDisplay}</span>` : ''}
-                    ${t.customerName ? `<span class="todo-item-customer" data-todo-customer-name="${escapeHtml(t.customerName)}" title="点击查看客户详情">${escapeHtml(t.customerName)}</span>` : ''}
+                    ${t.customerName ? `<span class="todo-item-customer" data-todo-customer-name="${escapeAttr(t.customerName)}" title="点击查看客户详情">${escapeHtml(t.customerName)}</span>` : ''}
                     ${_todoTagsHtml(t)}
                 </div>
             </div>
@@ -21891,7 +21961,7 @@ function renderTodayTodosStrip(filteredTodos, today) {
                         ${pri.name}
                     </span>
                     ${timeDisplay ? `<span class="todo-today-time">${timeDisplay}</span>` : ''}
-                    ${t.customerName ? `<span class="todo-today-customer" data-today-todo-customer="${escapeHtml(t.customerName)}">${escapeHtml(t.customerName)}</span>` : ''}
+                    ${t.customerName ? `<span class="todo-today-customer" data-today-todo-customer="${escapeAttr(t.customerName)}">${escapeHtml(t.customerName)}</span>` : ''}
                     ${_todoTagsHtml(t)}
                 </div>
             </div>
@@ -21959,7 +22029,7 @@ function showCalendarDay(dateStr) {
                             <span style="width:6px;height:6px;border-radius:50%;background:${pri.color};display:inline-block;"></span>${pri.name}
                         </span>
                         <span class="todo-status-badge ${st.cssClass}">${st.name}</span>
-                        ${t.customerName ? `<span class="todo-item-customer" data-todo-customer-name="${escapeHtml(t.customerName)}">${escapeHtml(t.customerName)}</span>` : ''}
+                        ${t.customerName ? `<span class="todo-item-customer" data-todo-customer-name="${escapeAttr(t.customerName)}">${escapeHtml(t.customerName)}</span>` : ''}
                         ${_todoTagsHtml(t)}
                     </div>
                 </div>
@@ -22231,11 +22301,11 @@ function showTodoCustomerSuggest() {
     let html = '';
     // 输入内容在现有客户中不存在 → 提供「新建客户」选项（保存时实际创建）
     if (val && !exact) {
-        html += '<div class="cc-suggest-item cc-suggest-create" data-name="' + escapeHtml(val) + '">+ 新建客户「' + escapeHtml(val) + '」</div>';
+        html += '<div class="cc-suggest-item cc-suggest-create" data-name="' + escapeAttr(val) + '">+ 新建客户「' + escapeHtml(val) + '」</div>';
     }
     // 模糊匹配到的客户（可点选，也可继续输入）；无输入时不铺开列表，仅给提示
     if (val && shown.length > 0) {
-        html += shown.map(c => '<div class="cc-suggest-item" data-name="' + escapeHtml(c.name) + '"><span class="cc-suggest-name">' + escapeHtml(c.name) + '</span></div>').join('');
+        html += shown.map(c => '<div class="cc-suggest-item" data-name="' + escapeAttr(c.name) + '"><span class="cc-suggest-name">' + escapeHtml(c.name) + '</span></div>').join('');
     }
     if (!val && html === '') {
         html = '<div class="cc-suggest-empty">输入客户名以搜索；无匹配时保存将自动新建该客户</div>';
@@ -22399,7 +22469,34 @@ window.addEventListener('unhandledrejection', function (e) {
 });
 
 // ==================== 初始化 ====================
+// v1.1.91 无障碍：为 <div onclick> 补语义与键盘可达
+let _a11yBound = false;
+function enhanceKeyboardA11y() {
+    if (!document || !document.querySelectorAll) return;
+    const divs = document.querySelectorAll('div[onclick]:not([role]):not([tabindex])');
+    for (let i = 0; i < divs.length; i++) {
+        divs[i].setAttribute('role', 'button');
+        divs[i].setAttribute('tabindex', '0');
+    }
+    if (_a11yBound) return;
+    _a11yBound = true;
+    document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
+        const t = e.target;
+        if (!t || t.tagName !== 'DIV' || t.getAttribute('role') !== 'button') return;
+        if (t.closest && t.closest('input, textarea, select')) return;
+        e.preventDefault();
+        if (typeof t.click === 'function') t.click();
+    });
+}
+
 function init() {
+    enhanceKeyboardA11y();
+    // innerHTML 重绘后补齐新增 div[onclick] 的语义属性（只监听 childList，属性写入不回环）
+    try {
+        const _a11yObs = new MutationObserver(function () { try { enhanceKeyboardA11y(); } catch (e) {} });
+        _a11yObs.observe(document.body, { childList: true, subtree: true });
+    } catch (e) {}
     loadSyncSettings();
     loadWebdavSettings();
     loadData(); _afterDataLoaded();
