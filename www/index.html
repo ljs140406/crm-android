@@ -428,8 +428,8 @@ textarea { resize: vertical; }
 .search-overlay {
     position: fixed;
     top: 0; left: 0; right: 0; bottom: 0;
-    background: rgba(0,0,0,0.45);
-    backdrop-filter: blur(2px);
+    background: rgba(15,23,42,0.58);
+    backdrop-filter: blur(4px);
     z-index: 200;
     opacity: 0;
     pointer-events: none;
@@ -437,55 +437,110 @@ textarea { resize: vertical; }
 }
 .search-overlay.show { opacity: 1; pointer-events: auto; }
 .search-bar {
-    background: var(--card-bg);
-    padding: 10px 14px;
-    padding-top: max(10px, env(safe-area-inset-top, 0));
+    max-width: 760px;
+    margin: max(14px, env(safe-area-inset-top, 0px)) auto 0;
+    padding: 10px 12px;
     display: flex;
     align-items: center;
-    gap: 10px;
-    box-shadow: var(--shadow-md);
+    gap: 8px;
+    background: var(--card-bg, #fff);
+    border: 1px solid rgba(255,255,255,0.75);
+    border-radius: 14px;
+    box-shadow: 0 12px 32px rgba(15,23,42,0.18);
 }
-.search-icon { color: var(--gray-400); flex-shrink: 0; }
+.search-icon { color: var(--primary, #4f46e5); flex-shrink: 0; margin-left: 4px; }
 .search-bar input {
     flex: 1;
+    min-width: 0;
+    height: 42px;
     border: none;
     outline: none;
-    padding: 8px 0;
-    font-size: 16px;
-    background: transparent;
+    padding: 0 12px;
+    border-radius: 10px;
+    font-size: 14px;
+    background: var(--gray-100, #F3F4F6);
+    color: var(--text);
+    font-family: inherit;
 }
-.search-close { color: var(--primary); font-size: 14px; padding: 6px 10px; white-space: nowrap; font-weight: 500; }
-.search-results {
-    background: var(--card-bg);
-    max-height: calc(100vh - 120px);
-    overflow-y: auto;
-}
-.search-result-item {
-    padding: 14px 16px;
-    border-bottom: 1px solid var(--border);
+.search-close {
+    border: none;
+    border-radius: 10px;
+    background: var(--gray-100, #F3F4F6);
+    color: var(--text-secondary);
+    padding: 11px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
     cursor: pointer;
-    transition: background 0.15s;
+    font-family: inherit;
 }
-.search-result-item:active { background: var(--gray-100); }
-.search-result-item .name { font-weight: 600; font-size: 15px; }
-.search-result-item .meta { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
-.search-result-item mark { background: #fde047; color: #1f2937; border-radius: 2px; padding: 0 2px; }
-/* 全局搜索结果分组：客户 / 跟进记录 / 待办 */
-.search-group-title {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 10px 16px 6px; font-size: 12px; font-weight: 700;
-    color: var(--text-secondary); background: var(--gray-50);
-    border-bottom: 1px solid var(--border);
-    position: sticky; top: 0; z-index: 1;
+.search-results {
+    max-width: 760px;
+    margin: 10px auto 0;
+    max-height: calc(100vh - 110px);
+    overflow-y: auto;
+    border-radius: 14px;
+    background: var(--card-bg, #fff);
+    box-shadow: 0 12px 32px rgba(15,23,42,0.18);
 }
-.search-group-count {
-    font-size: 11px; font-weight: 600; color: var(--primary);
-    background: var(--primary-bg); border-radius: 999px; padding: 1px 8px;
+.search-empty-new { padding: 30px 24px 34px; text-align: center; background: var(--card-bg, #fff); }
+.search-empty-art {
+    width: 74px; height: 74px; margin: 0 auto 14px; border-radius: 22px;
+    background: var(--primary-bg, #EEF2FF); display: flex; align-items: center;
+    justify-content: center; color: var(--primary, #4f46e5);
 }
+.search-empty-title { font-size: 17px; font-weight: 700; color: var(--text); }
+.search-empty-desc { margin-top: 7px; font-size: 13px; line-height: 1.65; color: var(--text-secondary); }
+.search-quick-label { margin: 22px 0 9px; font-size: 12px; font-weight: 700; color: var(--text-tertiary, #9CA3AF); letter-spacing: 0.04em; }
+.search-quick-chips { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+.search-quick-chip {
+    border: 1px solid var(--border); background: var(--gray-50, #F9FAFB);
+    color: var(--text); border-radius: 999px; padding: 7px 14px; font-size: 12px;
+    cursor: pointer; font-family: inherit;
+}
+.search-quick-chip:hover { background: var(--primary-bg, #EEF2FF); color: var(--primary, #4f46e5); }
+.search-recent { margin-top: 24px; border-top: 1px solid var(--border); padding-top: 16px; text-align: left; }
+.search-recent-title { font-size: 12px; color: var(--text-tertiary, #9CA3AF); margin-bottom: 8px; }
+.search-recent-item {
+    display: flex; align-items: center; gap: 8px; width: 100%;
+    padding: 8px 10px; border: none; border-radius: 8px; background: transparent;
+    font-size: 13px; color: var(--text-secondary); cursor: pointer; text-align: left; font-family: inherit;
+}
+.search-recent-item:hover { background: var(--gray-50, #F9FAFB); }
+.search-recent-clock { color: var(--text-tertiary, #9CA3AF); font-size: 12px; }
+.search-recent-kind { margin-left: auto; color: var(--text-tertiary, #9CA3AF); font-size: 12px; }
+.search-group { padding: 0 10px 8px; }
+.search-group .search-group-title {
+    position: static; display: flex; align-items: center; justify-content: space-between;
+    margin: 0 -10px; padding: 12px 16px 8px 18px; font-size: 12px; font-weight: 700;
+    color: var(--text); background: var(--gray-50, #F9FAFB); border-bottom: none;
+}
+.search-group .search-group-title::before {
+    content: "客"; width: 20px; height: 20px; border-radius: 6px; display: inline-flex;
+    align-items: center; justify-content: center; font-size: 11px; font-weight: 700;
+    background: var(--primary-bg, #EEF2FF); color: var(--primary, #4f46e5); margin-right: 8px;
+}
+.search-group[data-type="followup"] .search-group-title::before { content: "跟"; background: #ECFDF5; color: #059669; }
+.search-group[data-type="todo"] .search-group-title::before { content: "待"; background: #FEF3C7; color: #92400E; }
+.search-result-item {
+    margin: 0 0 8px; padding: 11px 12px; border: 1px solid var(--border);
+    border-radius: 10px; background: var(--card-bg, #fff); cursor: pointer; transition: background 0.15s;
+}
+.search-result-item:hover { background: var(--gray-50, #F9FAFB); }
+.search-result-item:active { background: var(--gray-100, #F3F4F6); }
+.search-result-item .name { font-weight: 600; font-size: 14px; color: var(--text); }
+.search-result-item .meta { font-size: 12px; color: var(--text-secondary); margin-top: 5px; }
+.search-result-item mark { background: #FDE68A; color: #1f2937; border-radius: 3px; padding: 0 2px; }
 .search-result-snippet {
-    font-size: 13px; color: var(--text); margin-top: 4px; line-height: 1.5;
+    font-size: 13px; color: var(--text); margin-top: 5px; line-height: 1.5;
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
     word-break: break-word;
+}
+@media (max-width: 768px) {
+    .search-overlay .search-bar { margin-left: 10px; margin-right: 10px; max-width: none; }
+    .search-overlay .search-results { margin-left: 10px; margin-right: 10px; max-width: none; max-height: calc(100vh - 96px); }
+    .search-empty-new { padding: 26px 18px 28px; }
+    .search-bar input { height: 40px; font-size: 14px; }
 }
 
 /* ==================== Sidebar ==================== */
@@ -1220,15 +1275,18 @@ td.col-name .customer-name-cell { display: block; }
 .lead-card-main { display: block; flex: 1 1 auto; min-width: 0; }
 .lead-avatar { width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; flex: none; }
 .lead-card-body { min-width: 0; }
-.lead-card-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.lead-card-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; row-gap: 6px; }
 .lead-name { font-size: 15px; font-weight: 600; color: var(--text); border: none; background: none; padding: 0; cursor: pointer; font-family: inherit; text-align: left; }
 .lead-name:hover { color: var(--primary); }
-.lead-last-follow { display: flex; align-items: center; gap: 6px; width: 100%; margin: 7px 0 0; padding: 6px 9px; border: 1px solid var(--border); border-radius: 8px; background: var(--gray-50); font-size: 12px; color: var(--text-secondary); cursor: pointer; text-align: left; font-family: inherit; }
-.lead-last-follow-time { color: var(--primary); font-weight: 600; flex: none; }
-.lead-last-follow-text { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.lead-last-follow-more { color: var(--primary); flex: none; }
+.lead-last-follow { display: block; width: 100%; margin: 7px 0 0; padding: 7px 9px; border: 1px solid var(--border); border-radius: 8px; background: var(--gray-50); font-size: 12px; color: var(--text-secondary); cursor: pointer; text-align: left; font-family: inherit; }
+.lead-last-follow-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.lead-last-follow-label { font-size: 11px; color: var(--text-tertiary, #9CA3AF); }
+.lead-last-follow-time { color: var(--primary); font-weight: 600; }
+.lead-last-follow-text { display: block; margin-top: 3px; font-size: 12px; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lead-last-follow-more { margin-left: auto; color: var(--primary); font-size: 11px; }
 .lead-badge { font-size: 11px; font-weight: 500; color: var(--text-secondary); background: var(--gray-100, #F3F4F6); border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
 .lead-badge-overdue { color: #B91C1C; background: #FEE2E2; }
+.lead-last-follow .lead-badge { font-size: 11px; padding: 1px 6px; }
 .lead-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .lead-chip { font-size: 11px; color: var(--text-secondary); background: var(--gray-100, #F3F4F6); border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
 .lead-card-actions { display: flex; gap: 6px; flex-wrap: wrap; flex: 0 0 auto; align-self: center; }
@@ -1312,7 +1370,8 @@ body.sidebar-collapsed .nav-item .lead-nav-badge.show { display: block; right: 4
   .lead-list { gap: 7px; }
   /* v1.1.88：看板返回胶囊在手机端也占位，避免压住线索/待办筛选栏 */
   body.dash-drill .main-content { padding-top: 44px; }
-  .lead-last-follow { margin-top: 6px; padding: 5px 8px; font-size: 11px; }
+  .lead-last-follow { margin-top: 6px; padding: 6px 8px; }
+  .lead-last-follow-text { font-size: 11px; }
 }
 /* 客户总表：已关注行/卡片高亮（ starred 行及其 td 都要上色，避免 table 渲染被 td 透明覆盖） */
 tr.customer-row.starred,
@@ -13959,11 +14018,66 @@ function restoreHistory(idx) {
 // ==================== 全局搜索 ====================
 // 搜索范围：客户 / 跟进记录 / 待办 三类，分组展示（每组最多 SEARCH_GROUP_LIMIT 条）。
 // 历史：原实现只搜客户，用户常记不清「某条跟进/待办」属于哪个客户 → 搜不到。
+// v1.1.92：搜索面板化 + 空态引导 + 本地最近搜索（仅本机，不进同步）。
+const SEARCH_RECENT_KEY = 'crm_search_recent_v1';
+
+function getRecentSearches() {
+    try {
+        const raw = CRMStore.getItem(SEARCH_RECENT_KEY);
+        const arr = JSON.parse(raw || '[]');
+        if (!Array.isArray(arr)) return [];
+        return arr.filter(function (x) { return typeof x === 'string' && x.trim(); }).slice(0, 3);
+    } catch (e) { return []; }
+}
+
+function saveRecentSearches(arr) {
+    try { CRMStore.setItem(SEARCH_RECENT_KEY, JSON.stringify((arr || []).slice(0, 3))); } catch (e) {}
+}
+
+function recordSearchQuery(q) {
+    const v = String(q || '').trim();
+    if (!v) return;
+    const old = getRecentSearches().filter(function (x) { return x.toLowerCase() !== v.toLowerCase(); });
+    saveRecentSearches([v].concat(old).slice(0, 3));
+}
+
+function renderSearchEmptyHtml() {
+    const recent = getRecentSearches();
+    const recentHtml = recent.length
+        ? recent.map(function (q) {
+            return '<button type="button" class="search-recent-item" data-q="' + escapeAttr(q) + '">' +
+                '<span class="search-recent-clock">↺</span>' + escapeHtml(q) +
+                '<span class="search-recent-kind">最近</span></button>';
+        }).join('')
+        : '<div class="search-recent-item" style="cursor:default;color:var(--text-tertiary,#9CA3AF)">还没有搜索记录</div>';
+    return '<div class="search-empty-new">' +
+        '<div class="search-empty-art">' +
+            '<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">' +
+            '<circle cx="11" cy="11" r="7"></circle><line x1="20" y1="20" x2="16" y2="16"></line>' +
+            '<path d="M8 11h6M11 8v6"></path></svg>' +
+        '</div>' +
+        '<div class="search-empty-title">想找哪方面的内容？</div>' +
+        '<div class="search-empty-desc">输入客户名、跟进内容或待办关键词<br>结果会自动按类别整理</div>' +
+        '<div class="search-quick-label">快捷搜索</div>' +
+        '<div class="search-quick-chips">' +
+            '<button type="button" class="search-quick-chip" data-q="客户">客户</button>' +
+            '<button type="button" class="search-quick-chip" data-q="跟进记录">跟进记录</button>' +
+            '<button type="button" class="search-quick-chip" data-q="待办">待办</button>' +
+        '</div>' +
+        '<div class="search-recent"><div class="search-recent-title">最近搜索</div>' + recentHtml + '</div>' +
+    '</div>';
+}
+
+function renderSearchEmpty() {
+    const container = document.getElementById('searchResults');
+    if (container) container.innerHTML = renderSearchEmptyHtml();
+}
+
 function openSearch() {
     document.getElementById('searchOverlay').classList.add('show');
-    document.getElementById('globalSearch').focus();
     document.getElementById('globalSearch').value = '';
-    document.getElementById('searchResults').innerHTML = '';
+    renderSearchEmpty();
+    document.getElementById('globalSearch').focus();
 }
 
 function closeSearch() {
@@ -13975,7 +14089,7 @@ var SEARCH_GROUP_LIMIT = 8;
 function performSearch(query) {
     const container = document.getElementById('searchResults');
     if (!query.trim()) {
-        container.innerHTML = '';
+        renderSearchEmpty();
         return;
     }
 
@@ -14007,7 +14121,8 @@ function performSearch(query) {
     }).slice(0, SEARCH_GROUP_LIMIT);
 
     if (customers.length === 0 && followups.length === 0 && todos.length === 0) {
-        container.innerHTML = '<div class="empty-state"><div class="title">未找到匹配结果</div><div class="desc">可试试搜索客户名称、跟进内容或待办事项</div></div>';
+        container.innerHTML = '<div class="search-empty-new"><div class="search-empty-title">未找到匹配结果</div>' +
+            '<div class="search-empty-desc">可试试搜索客户名称、跟进内容或待办事项</div></div>';
         return;
     }
 
@@ -14015,7 +14130,7 @@ function performSearch(query) {
     const groupTitle = (label, n) => '<div class="search-group-title">' + label + '<span class="search-group-count">' + n + '</span></div>';
 
     if (customers.length) {
-        html += groupTitle('客户', customers.length);
+        html += '<div class="search-group" data-type="customer">' + groupTitle('客户', customers.length);
         html += customers.map(c => {
             const sc = getStatusConfig(c.status);
             return `
@@ -14030,11 +14145,11 @@ function performSearch(query) {
                     ${c.last_followup_time ? ' · ' + formatDate(c.last_followup_time) : ''}
                 </div>
             </div>`;
-        }).join('');
+        }).join('') + '</div>';
     }
 
     if (followups.length) {
-        html += groupTitle('跟进记录', followups.length);
+        html += '<div class="search-group" data-type="followup">' + groupTitle('跟进记录', followups.length);
         html += followups.map(f => {
             const safeName = escapeJsArg(f.customer || '');
             return `
@@ -14043,11 +14158,11 @@ function performSearch(query) {
                 <div class="meta">${fuTagBadgeHtml(f.tag)} ${formatDateTime(f.time)}</div>
                 <div class="search-result-snippet">${highlightText(f.content || '', query)}</div>
             </div>`;
-        }).join('');
+        }).join('') + '</div>';
     }
 
     if (todos.length) {
-        html += groupTitle('待办', todos.length);
+        html += '<div class="search-group" data-type="todo">' + groupTitle('待办', todos.length);
         html += todos.map(t => {
             const st = (TODO_STATUS && TODO_STATUS[t.status]) || TODO_STATUS.pending;
             const safeName = (t.customerName || '').replace(/'/g, "\\'");
@@ -14057,7 +14172,7 @@ function performSearch(query) {
                 <div class="meta"><span class="todo-status-badge ${st.cssClass}">${st.name}</span>${t.customerName ? ' · ' + highlightText(t.customerName, query) : ''}${t.dueDate ? ' · ' + formatDateStr(t.dueDate) : ''}${_todoTagsHtml(t)}</div>
                 ${t.desc ? `<div class="search-result-snippet">${highlightText(t.desc, query)}</div>` : ''}
             </div>`;
-        }).join('');
+        }).join('') + '</div>';
     }
 
     container.innerHTML = html;
@@ -18177,7 +18292,7 @@ function _leadShortTime(at) {
     return String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') + ' ' +
         String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
 }
-// 线索卡片 HTML：无头像、无卡片按钮；点客户名称进编辑弹窗（内含记跟进），点最后跟进看历史
+// 线索卡片 HTML：无头像、无卡片按钮；点客户名称进编辑弹窗（内含记跟进），点跟进条看历史/记跟进
 function _leadCardHtml(x) {
     const overdue = isLeadOverdue(x);
     const od = leadOverdueDays(x);
@@ -18190,27 +18305,33 @@ function _leadCardHtml(x) {
     const ownerLabel = x.owner === LEAD_OWNER_PARTNER ? '等伙伴建联' : '我建联';
     const ownerBg = x.owner === LEAD_OWNER_PARTNER ? '#FEF3C7' : 'var(--primary-bg, #EEF2FF)';
     const ownerFg = x.owner === LEAD_OWNER_PARTNER ? '#92400E' : 'var(--primary, #4f46e5)';
+    const chips = '<span class="lead-chip" style="background:' + ownerBg + ';color:' + ownerFg + ';">' + ownerLabel + '</span>' +
+        '<span class="lead-chip" style="background:' + stageBg + ';color:' + stageFg + ';">' + escapeHtml(stageName) + '</span>';
+    // v1.1.92：下次/超期徽章移到跟进记录块内，紧跟最近跟进时间
     let badge = '';
     if (overdue) badge = '<span class="lead-badge lead-badge-overdue">超期 ' + od + ' 天</span>';
     else if (x.nextFollowAt) badge = '<span class="lead-badge">下次 ' + escapeHtml(x.nextFollowAt) + '</span>';
-    // 最后一次跟进：放在 chip 行上方（followLogs 已按时间升序，末尾即最近一条）
+    // 最后一次跟进：followLogs 已按时间升序，末尾即最近一条
     const logs = Array.isArray(x.followLogs) ? x.followLogs : [];
     const last = logs.length ? logs[logs.length - 1] : null;
-    const lastHtml = '<button type="button" class="lead-last-follow" data-lead-action="history" data-lead-id="' + escapeAttr(x.id) + '">' +
-        '<span class="lead-last-follow-time">' + (last ? escapeHtml(_leadShortTime(last.at)) : '暂无跟进') + '</span>' +
-        '<span class="lead-last-follow-text">' + (last ? escapeHtml(last.content) : '点此查看跟进历史') + '</span>' +
-        '<span class="lead-last-follow-more">历史 ›</span>' +
+    const action = last ? 'history' : 'follow';
+    const moreLabel = last ? '历史 ›' : '记跟进 ›';
+    const contentLabel = last ? escapeHtml(last.content) : '还没有跟进记录，点此记一条';
+    const lastHtml = '<button type="button" class="lead-last-follow" data-lead-action="' + action + '" data-lead-id="' + escapeAttr(x.id) + '">' +
+        '<span class="lead-last-follow-top">' +
+            '<span class="lead-last-follow-label">最近跟进</span>' +
+            '<span class="lead-last-follow-time">' + (last ? escapeHtml(_leadShortTime(last.at)) : '暂无跟进') + '</span>' +
+            badge +
+            '<span class="lead-last-follow-more">' + moreLabel + '</span>' +
+        '</span>' +
+        '<span class="lead-last-follow-text">' + contentLabel + '</span>' +
     '</button>';
     return '<div class="lead-card' + (overdue ? ' lead-card-overdue' : '') + '" data-lead-id="' + escapeAttr(x.id) + '">' +
         '<div class="lead-card-main"><div class="lead-card-body">' +
             '<div class="lead-card-head">' +
-                '<button type="button" class="lead-name" data-lead-action="edit" data-lead-id="' + escapeAttr(x.id) + '">' + escapeHtml(x.name) + '</button>' + badge +
+                '<button type="button" class="lead-name" data-lead-action="edit" data-lead-id="' + escapeAttr(x.id) + '">' + escapeHtml(x.name) + '</button>' + chips +
             '</div>' +
             lastHtml +
-            '<div class="lead-tags">' +
-                '<span class="lead-chip" style="background:' + ownerBg + ';color:' + ownerFg + ';">' + ownerLabel + '</span>' +
-                '<span class="lead-chip" style="background:' + stageBg + ';color:' + stageFg + ';">' + escapeHtml(stageName) + '</span>' +
-            '</div>' +
         '</div></div>' +
     '</div>';
 }
@@ -20874,11 +20995,33 @@ function bindEvents() {
     document.getElementById('searchClose').addEventListener('click', closeSearch);
     // 全局搜索：使用 debounce 减少每次按键触发的过滤计算
     let _searchDebounce = null;
-    document.getElementById('globalSearch').addEventListener('input', (e) => {
+    const _searchInput = document.getElementById('globalSearch');
+    _searchInput.addEventListener('input', (e) => {
         const v = e.target.value;
         clearTimeout(_searchDebounce);
         _searchDebounce = setTimeout(() => performSearch(v), 80);
     });
+    _searchInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+            const v = e.target.value.trim();
+            if (v) recordSearchQuery(v);
+        }
+    });
+    const _searchResults = document.getElementById('searchResults');
+    if (_searchResults) {
+        _searchResults.addEventListener('click', (e) => {
+            const typed = (_searchInput.value || '').trim();
+            if (typed) recordSearchQuery(typed);
+            const recent = e.target.closest('.search-recent-item[data-q]');
+            const chip = e.target.closest('.search-quick-chip[data-q]');
+            const target = recent || chip;
+            if (!target) return;
+            const q = target.getAttribute('data-q') || '';
+            if (!q) return;
+            _searchInput.value = q;
+            performSearch(q);
+        }, true);
+    }
 
     // 更多操作
     document.getElementById('moreBtn').addEventListener('click', (e) => {
