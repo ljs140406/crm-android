@@ -69,7 +69,12 @@
     }
 
     function openExternal(url) {
-        // Capacitor 对非应用域链接会自动交给系统浏览器/下载器处理
+        // v1.1.95：优先走原生 ExternalLink 插件（Intent.ACTION_VIEW 拉系统浏览器），
+        // Capacitor WebView 下 window.open('_blank') 不可靠，容易静默失败。
+        try {
+            var ext = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.ExternalLink;
+            if (ext && typeof ext.open === 'function') { ext.open({ url: url }); return; }
+        } catch (e) {}
         try {
             window.open(url, '_blank');
         } catch (e) {

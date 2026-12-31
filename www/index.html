@@ -4157,6 +4157,7 @@ button.fu-att-chip:hover { border-color: var(--primary-light); }
 .tool-desc { font-size:12px; color:var(--text-secondary); margin-top:2px; line-height:1.4; }
 .tool-arrow { flex:none; color:var(--text-secondary); font-size:17px; line-height:1; align-self:center; }
 .tool-row.danger .tool-name { color:#DC2626; }
+.tool-cfg-btn { flex:none; min-width:44px; min-height:44px; padding:0 10px; border:1px solid var(--border); background:var(--card-bg); color:var(--text-secondary); border-radius:10px; font-size:15px; cursor:pointer; }
 .tool-row:active { opacity:.7; }
 .settings-back-btn{display:inline-flex;align-items:center;gap:4px;margin-right:12px;padding:6px 12px;border:1px solid var(--border);border-radius:10px;background:var(--card-bg);color:var(--text);font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
 .settings-back-btn:hover{border-color:#4F46E5;color:#4F46E5}
@@ -4428,7 +4429,7 @@ html[data-theme="dark"] [style*="background: white"] { background-color: var(--c
                             <div class="settings-card" id="contactsLedgerCard" onclick="window._crm.openContactsLedger()">
                                 <div class="settings-card-icon" style="background:#DBEAFE;color:#1D4ED8;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h10M4 18h16"/><path d="M15 15l6-6m0 0h-5m5 0v5"/></svg></div>
                                 <div class="settings-card-title">联系人台账</div>
-                                <div class="settings-card-desc">飞牛 NAS · 1.1 万联系人检索（需先登录飞牛）</div>
+                                <div class="settings-card-desc">飞牛 NAS · 1.1 万联系人检索（需先登录 FN Connect 并授权）</div>
                             </div>
                         </div>
                     </div>
@@ -6082,8 +6083,9 @@ html[data-theme="dark"] [style*="background: white"] { background-color: var(--c
                     <div class="tool-ico" style="background:#DBEAFE;color:#1D4ED8;">↗</div>
                     <div class="tool-main">
                         <div class="tool-name">联系人台账</div>
-                        <div class="tool-desc">在新窗口打开飞牛联系人台账（需先登录飞牛）</div>
+                        <div class="tool-desc">在系统浏览器打开飞牛联系人台账（需先登录 FN Connect 并授权）</div>
                     </div>
+                    <button type="button" class="tool-cfg-btn" title="设置台账地址" onclick="event.stopPropagation();window._crm.openContactsLedgerConfig()">⚙</button>
                     <div class="tool-arrow">&rsaquo;</div>
                 </div>
                 <div class="tool-row" data-tool="cloudBackup" data-page-node-id="toolCloudBackup">
@@ -7343,7 +7345,7 @@ function getPendingChanges() {
 const META_PUSH_AT_FIELDS = [
     'followupTagsAt', 'fuDetailLimitAt', 'fuTrendDaysAt', 'followupDraftsAt', 'followupCollapseAt',
     'customerStatusFilterAt', 'customerSortAt', 'attCacheLimitMBAt', 'dashboardOrderAt',
-    'todoTagLibraryAt', 'leadStagesAt', 'overdueStatusesAt', 'intelBatchesAt', 'intelFetchRequestAt', 'reportOrderAt', 'reportRev', 'statusRev'
+    'todoTagLibraryAt', 'leadStagesAt', 'overdueStatusesAt', 'intelBatchesAt', 'intelFetchRequestAt', 'reportOrderAt', 'reportRev', 'statusRev', 'contactsLedgerUrlAt'
 ];
 function _metaPushAtBaseline() {
     return (state._meta && state._meta._metaPushAtBaseline) || null;
@@ -14300,6 +14302,8 @@ function exportData(ext) {
 // 参与超期预警的状态范围：备份还原后超期判断保持一致
 overdueStatuses: (state._meta && Array.isArray(state._meta.overdueStatuses)) ? state._meta.overdueStatuses.slice() : [],
 overdueStatusesAt: (state._meta && state._meta.overdueStatusesAt) || 0,
+            contactsLedgerUrl: (state._meta && state._meta.contactsLedgerUrl) || '',
+            contactsLedgerUrlAt: (state._meta && state._meta.contactsLedgerUrlAt) || 0,
             counts: {
                 customers: state.customers.length,
                 followups: state.followups.length,
@@ -16884,14 +16888,71 @@ function openOperationLogModal() { const om = mountOverlayToBody('operationLogMo
 function closeOperationLogModal() { const m = document.getElementById('operationLogModal'); if (m) m.classList.remove('show'); }
 function openImportExportModal() { const m = mountOverlayToBody('importExportModal'); if (m) m.classList.add('show'); }
 function closeImportExportModal() { const m = document.getElementById('importExportModal'); if (m) m.classList.remove('show'); }
-/* 联系人台账外链（FN Connect）：需先在同一浏览器登录飞牛 NAS */
+/* 联系人台账外链（FN Connect）：需先在系统浏览器登录 FN Connect 并授权该服务（403 即无权限） */
 const CONTACTS_LEDGER_URL = 'https://contacts-hub-main.ljs1563486.fnos.net/';
+function openExternalUrl(url) {
+    if (!/^https?:\/\//i.test(url || '')) return false;
+    // 安卓 Capacitor：window.open 在 WebView 中不可靠（可能静默失败或顶掉当前页），走原生 Intent.ACTION_VIEW
+    try {
+        const ext = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.ExternalLink;
+        if (ext && typeof ext.open === 'function') { ext.open({ url: url }); return true; }
+    } catch (e) {}
+    // 桌面 Electron（main.js setWindowOpenHandler→shell.openExternal）与纯网页端
+    try { const win = window.open(url, '_blank', 'noopener,noreferrer'); if (win) return true; } catch (e) {}
+    try { window.location.href = url; return true; } catch (e) {}
+    return false;
+}
+function getContactsLedgerUrl() {
+    const v = (state._meta && state._meta.contactsLedgerUrl) || '';
+    return /^https?:\/\//i.test(v) ? v : CONTACTS_LEDGER_URL;
+}
+function saveContactsLedgerUrl(raw) {
+    const v = String(raw || '').trim();
+    if (!/^https?:\/\//i.test(v)) { showToast('台账地址须以 http:// 或 https:// 开头'); return false; }
+    if (!state._meta) state._meta = {};
+    state._meta.contactsLedgerUrl = v;
+    state._meta.contactsLedgerUrlAt = Date.now();
+    saveData();
+    logOperation('修改联系人台账地址 → ' + v, 'info');
+    return true;
+}
+function resetContactsLedgerUrl() {
+    if (!state._meta) state._meta = {};
+    state._meta.contactsLedgerUrl = '';
+    state._meta.contactsLedgerUrlAt = Date.now();
+    saveData();
+    closeDynModal();
+    showToast('已恢复默认台账地址');
+}
 function openContactsLedger() {
     closeDataTools();
     closeSettingsCenter();
-    showToast('正在打开联系人台账；若提示无权限，请先登录飞牛 NAS 后重试');
-    var win = window.open(CONTACTS_LEDGER_URL, '_blank', 'noopener,noreferrer');
-    if (!win) window.location.href = CONTACTS_LEDGER_URL;
+    showToast('正在打开联系人台账；若提示无权限，请在系统浏览器登录 FN Connect 并授权该服务');
+    openExternalUrl(getContactsLedgerUrl());
+}
+function openContactsLedgerConfig() {
+    const cur = getContactsLedgerUrl();
+    openDynModal({
+        title: '联系人台账地址',
+        bodyHtml: '<div class="form-group"><label>台账网址（需已登录 FN Connect 并授权）</label>' +
+            '<input type="url" id="contactsLedgerUrlInput" class="form-input" value="' + escapeAttr(cur) + '"></div>' +
+            '<div style="font-size:12px;color:var(--text-secondary);line-height:1.6;">默认地址：' + escapeHtml(CONTACTS_LEDGER_URL) +
+            '<br>若飞牛服务地址变更可在此修改，修改后会同步到桌面端与安卓端。</div>',
+        footerHtml: '<button type="button" class="btn btn-secondary" id="ledgerCfgCancel">取消</button>' +
+            '<button type="button" class="btn btn-secondary" id="ledgerCfgReset">恢复默认</button>' +
+            '<button type="button" class="btn btn-primary" id="ledgerCfgSave">保存并打开</button>',
+        onMount: function (root) {
+            const cancel = root.querySelector('#ledgerCfgCancel');
+            const reset = root.querySelector('#ledgerCfgReset');
+            const save = root.querySelector('#ledgerCfgSave');
+            if (cancel) cancel.addEventListener('click', closeDynModal);
+            if (reset) reset.addEventListener('click', resetContactsLedgerUrl);
+            if (save) save.addEventListener('click', function () {
+                const inp = root.querySelector('#contactsLedgerUrlInput');
+                if (saveContactsLedgerUrl(inp && inp.value)) { closeDynModal(); openContactsLedger(); }
+            });
+        }
+    });
 }
 
 /* v1.1.89：数据工具二级页（低频功能入口：导入导出 / 云端备份 / 去重合并 / 清理重点 / 重置演示） */
@@ -19310,6 +19371,9 @@ function getSyncPayload() {
             // 客户总表排序方式（At 时间戳 LWW，与状态筛选同模式跨设备同步）
             customerSort: (state._meta && state._meta.customerSort) || 'default',
             customerSortAt: (state._meta && state._meta.customerSortAt) || 0,
+            // 联系人台账地址（字符串 At-LWW，默认 CONTACTS_LEDGER_URL），跨设备一致
+            contactsLedgerUrl: (state._meta && state._meta.contactsLedgerUrl) || '',
+            contactsLedgerUrlAt: (state._meta && state._meta.contactsLedgerUrlAt) || 0,
             // 附件本地缓存容量上限（At 时间戳 LWW；0 = 不限），跨设备一致避免两端淘汰策略不同
             attCacheLimitMB: (state._meta && state._meta.attCacheLimitMB !== undefined) ? parseInt(state._meta.attCacheLimitMB, 10) : ATT_CACHE_DEFAULT_MB,
             attCacheLimitMBAt: (state._meta && state._meta.attCacheLimitMBAt) || 0,
@@ -19882,6 +19946,9 @@ function applyRemoteData(remoteData) {
     // 客户总表排序方式：同样须在 Object.assign 前取本地快照（字符串 At-LWW）
     const _localSort = (state._meta && state._meta.customerSort) || 'default';
     const _localSortAt = (state._meta && state._meta.customerSortAt) || 0;
+    // 联系人台账地址：同样须在 Object.assign 前取本地快照（字符串 At-LWW）
+    const _localLedgerUrl = (state._meta && state._meta.contactsLedgerUrl) || '';
+    const _localLedgerUrlAt = (state._meta && state._meta.contactsLedgerUrlAt) || 0;
     // 跟进历史默认显示条数：同样须在 Object.assign 前取本地快照（数字 At-LWW）
     const _localFuLimit = (state._meta && state._meta.fuDetailLimit !== undefined) ? parseInt(state._meta.fuDetailLimit, 10) : 3;
     const _localFuLimitAt = (state._meta && state._meta.fuDetailLimitAt) || 0;
@@ -19989,6 +20056,16 @@ const _localOverdueAtSnap = (state._meta && state._meta.overdueStatusesAt) || 0;
     } else {
         state._meta.customerSort = CUSTOMER_SORT_OPTIONS.some(o => o.key === _localSort) ? _localSort : 'default';
         state._meta.customerSortAt = _localSortAt;
+    }
+    // 联系人台账地址：字符串 At-LWW（快照已取在 Object.assign 之前）
+    const _remoteLedgerUrl = (remoteData._meta && remoteData._meta.contactsLedgerUrl) || '';
+    const _remoteLedgerUrlAt = (remoteData._meta && remoteData._meta.contactsLedgerUrlAt) || 0;
+    if (_remoteLedgerUrlAt > _localLedgerUrlAt) {
+        state._meta.contactsLedgerUrl = /^https?:\/\//i.test(_remoteLedgerUrl) ? _remoteLedgerUrl : '';
+        state._meta.contactsLedgerUrlAt = _remoteLedgerUrlAt;
+    } else {
+        state._meta.contactsLedgerUrl = /^https?:\/\//i.test(_localLedgerUrl) ? _localLedgerUrl : '';
+        state._meta.contactsLedgerUrlAt = _localLedgerUrlAt;
     }
     // 跟进历史默认显示条数：数字 At-LWW（同上，快照已取在 Object.assign 之前）
     const _remoteFuLimit = (remoteData._meta && remoteData._meta.fuDetailLimit !== undefined) ? parseInt(remoteData._meta.fuDetailLimit, 10) : 3;
@@ -23340,6 +23417,11 @@ const CRM_API = {
     runDataTool,
     openContactsLedger,
     CONTACTS_LEDGER_URL,
+    openExternalUrl,
+    getContactsLedgerUrl,
+    saveContactsLedgerUrl,
+    resetContactsLedgerUrl,
+    openContactsLedgerConfig,
     toggleSyncMore,
     renderSyncStatusBar,
     testSyncBarConnection,
@@ -23489,6 +23571,10 @@ window.CRM_API = CRM_API; // 兼容动态模板内联 onclick="CRM_API.xxx()"
 // ---------- 更新日志（历次版本更新内容，桌面/安卓/网页随时可查）----------
 // v=桌面版本号，av=安卓版本号（仅安卓发版的条目 v 留空表示桌面未动），date=发布日期，notes=更新要点（新的在前）
 var RELEASE_NOTES = [
+    { v: '1.1.95', av: '1.1.95', date: '2026-12-31', notes: [
+        '<b>联系人台账跳转修复</b>：安卓端改用原生外链能力（Intent.ACTION_VIEW 拉系统浏览器），解决 WebView 中 window.open 静默失败；桌面/网页保持系统浏览器打开',
+        '<b>地址可配置</b>：数据工具页新增「设置台账地址」，支持自定义/恢复默认并跨设备同步；修正无权限提示为 FN Connect 授权说明'
+    ] },
     { v: '1.1.94', av: '1.1.94', date: '2026-12-30', notes: [
         '<b>架构与兼容</b>：内部统一 CRM_API（冻结）并支持 data-crm-call 事件委托，同时保留 window._crm 与内联 onclick 兼容、保留 PWA 离线能力，现有工程链路与测试脚本全量兼容',
         '<b>深色模式</b>：新增深色主题（默认跟随系统，可手动切换并记住偏好），头部新增主题切换按钮，同步更新 theme-color',
